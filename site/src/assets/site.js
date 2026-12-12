@@ -1,3 +1,16 @@
+// Theme toggle (Auto via prefers-color-scheme, manual override stored in localStorage).
+const themeBtn = document.getElementById('theme-toggle');
+if (themeBtn) {
+  themeBtn.addEventListener('click', () => {
+    const root = document.documentElement;
+    const cur = root.getAttribute('data-theme');
+    const sysLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    const next = (cur ? cur === 'light' : sysLight) ? 'dark' : 'light';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('sgw-theme', next); } catch {}
+  });
+}
+
 // Diagrams, copy buttons and the "On this page" highlight for the user guide pages.
 
 const diagrams = document.querySelectorAll('pre.mermaid');
