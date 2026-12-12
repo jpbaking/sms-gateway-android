@@ -18,7 +18,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@v6
       - uses: actions/setup-go@v7
         with:
           go-version: stable
@@ -59,7 +59,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@v6
       # The release variant is built too (signed with the debug key here), so that a tagged
       # release is never the first time it is built.
       - name: Build companion APKs and run unit tests
