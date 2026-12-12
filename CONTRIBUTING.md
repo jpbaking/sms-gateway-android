@@ -106,6 +106,11 @@ cloud relay, can sit next to `GatewayServer` without changing it.
 - **Diagrams** are Mermaid blocks in the Markdown, which GitHub renders. The graphics in
   `docs/images/` are hand-written SVG in the apps' colours: edit them as text, and keep the `<title>`
   and `<desc>` up to date for screen readers.
+- **The website** at <https://sms-gateway-android.lazyway.io> is built from `site/` (the landing
+  page, styles and build script) and `docs/` (the user guide, rendered as is). The guide's page
+  order comes from the table in `docs/README.md`, and a new page must be listed there or the build
+  fails. Preview it with `cd site && npm install && npm run serve`, then open
+  <http://localhost:4000>. Pushes to `main` that touch `docs/` or `site/` publish it.
 - Add unit tests for logic that doesn't need a phone (signing, retry timing, parsing, and so on).
 - Follow the Kotlin [coding conventions](https://kotlinlang.org/docs/coding-conventions.html).
 

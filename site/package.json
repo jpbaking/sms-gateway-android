@@ -1,0 +1,14 @@
+{
+  "name": "sms-gateway-site",
+  "private": true,
+  "description": "Builds the GitHub Pages site from docs/ and site/src/.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node build.mjs && npx --yes http-server@14.1.1 dist -p 4000 -c-1"
+  },
+  "dependencies": {
+    "highlight.js": "11.11.1",
+    "marked": "15.0.12"
+  }
+}
