@@ -85,8 +85,9 @@ Full walkthrough: **[Getting started](docs/getting-started.md)**.
 
 ## Documentation
 
-The **[user guide](docs/README.md)** covers everything. The app's **?** buttons open it at the
-right page.
+The **[user guide](docs/README.md)** covers everything, and is also on the website at
+**[sms-gateway-android.lazyway.io](https://sms-gateway-android.lazyway.io)**. The app's **?**
+buttons open it at the right page.
 
 - [Getting started](docs/getting-started.md): install, set up, send your first SMS
 - [The app, screen by screen](docs/settings.md): every setting and its default

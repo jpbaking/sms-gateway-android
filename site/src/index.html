@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SMS Gateway for Android · Send and receive SMS over HTTP</title>
+  <meta name="description" content="Turn a spare Android phone into an SMS gateway. Send and receive texts from your own apps over a simple HTTP API, with signed webhooks, delivery tracking and dual-SIM support. No cloud, no subscription.">
+  <meta name="theme-color" content="#010C27">
+  <link rel="canonical" href="https://sms-gateway-android.lazyway.io/">
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SMS Gateway for Android">
+  <meta property="og:title" content="SMS Gateway for Android">
+  <meta property="og:description" content="Turn a spare Android phone into an SMS gateway: an HTTP API, signed webhooks and dual-SIM, all running on the phone.">
+  <meta property="og:url" content="https://sms-gateway-android.lazyway.io/">
+  <meta property="og:image" content="https://sms-gateway-android.lazyway.io/assets/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="landing">
+{{header}}
+<main id="main">
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">Self-hosted · Open source · Android 9+</p>
+        <h1>Turn a spare Android phone into an <span class="neon">SMS gateway</span>.</h1>
+        <p class="lead">Send and receive text messages from your own apps over a simple HTTP API. Get
+          webhooks for incoming SMS and delivery reports, and pick which SIM sends each message.
+          Everything runs on the phone: no cloud service, no subscription.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/jpbaking/sms-gateway-android/releases/latest">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+            Download the APK
+          </a>
+          <a class="btn btn-ghost" href="docs/getting-started.html">Get started</a>
+        </div>
+        <ul class="hero-facts">
+          <li>Free, BSD 3-Clause</li>
+          <li>No account needed</li>
+          <li>Your data stays on the phone</li>
+        </ul>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-icon">
+          <img src="assets/icon.png" alt="The SMS Gateway app icon: a glowing neon green speech bubble reading SMS, surrounded by small robots in deep space." width="512" height="512">
+        </div>
+      </div>
+    </div>
+
+    <div class="terminal" role="figure" aria-label="Sending an SMS with curl, and the reply">
+      <div class="terminal-bar"><span></span><span></span><span></span><p>send-sms.sh</p></div>
+      <pre><code><span class="t-prompt">$</span> curl -X POST http://192.168.1.50:8080/api/v1/messages \
+    -H <span class="t-str">"X-API-Key: sgw_your_key"</span> -H <span class="t-str">"Content-Type: application/json"</span> \
+    -d <span class="t-str">'{"to": "+15551234567", "body": "Hello!", "simSlot": 0}'</span>
+
+<span class="t-dim">HTTP/1.1</span> <span class="t-ok">202 Accepted</span>
+{ <span class="t-key">"id"</span>: <span class="t-str">"6f1c…"</span>, <span class="t-key">"direction"</span>: <span class="t-str">"out"</span>, <span class="t-key">"status"</span>: <span class="t-str">"queued"</span>, <span class="t-key">"simSlot"</span>: <span class="t-num">0</span>, … }</code></pre>
+      <ol class="status-track" aria-label="Message status as it changes">
+        <li class="s-queued">queued</li>
+        <li class="status-arrow" aria-hidden="true">→</li>
+        <li class="s-sent">sent</li>
+        <li class="status-arrow" aria-hidden="true">→</li>
+        <li class="s-delivered">delivered</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="how-it-works">
+    <div class="section-head">
+      <p class="eyebrow">How it works</p>
+      <h2>Your app talks HTTP. The phone does the texting.</h2>
+      <p>The phone runs a small HTTP server. Your app asks it to send a message, and it sends it from
+        one of its own SIM cards. Incoming texts and delivery reports come back to your server as
+        signed webhooks, or live over an event stream.</p>
+    </div>
+    <figure class="figure">
+      <img src="docs/images/overview.svg" alt="Your app sends SMS through the phone's HTTP API. The phone sends and receives SMS on its SIMs, forwards events to your server as webhooks, and streams them live to the companion app." width="1200" height="580" loading="lazy">
+    </figure>
+  </section>
+
+  <section class="section" id="features">
+    <div class="section-head">
+      <p class="eyebrow">Features</p>
+      <h2>Everything a gateway needs, nothing it doesn't.</h2>
+    </div>
+    <ul class="features">
+      <li class="feature">
+        <span class="tile tile-green">POST</span>
+        <h3>Send SMS with one call</h3>
+        <p>One HTTP request per message. Long texts are split and joined again on the recipient's phone.</p>
+      </li>
+      <li class="feature">
+        <span class="tile tile-violet">HOOK</span>
+        <h3>Receive SMS as webhooks</h3>
+        <p>Signed with HMAC-SHA256, and retried for up to 3 days while your server is down.</p>
+      </li>
+      <li class="feature">
+        <span class="tile tile-green">✓✓</span>
+        <h3>Delivery tracking</h3>
+        <p>Follow each message from <code>queued</code> to <code>sent</code> to <code>delivered</code>, or <code>failed</code> with the reason.</p>
+      </li>
+      <li class="feature">
+        <span class="tile tile-cyan">SIM</span>
+        <h3>Dual-SIM and multi-SIM</h3>
+        <p>Choose the SIM for each message, and see which SIM received each incoming one.</p>
+      </li>
+      <li class="feature">
+        <span class="tile tile-cyan">SSE</span>
+        <h3>Live event stream</h3>
+        <p>Optional Server-Sent Events, with replay after a dropped connection, for apps that stay connected.</p>
+      </li>
+      <li class="feature">
+        <span class="tile tile-violet">KEY</span>
+        <h3>Named API keys</h3>
+        <p>One per app, each with only the permissions it needs. Shown once, stored hashed, recorded on every message.</p>
+      </li>
+      <li class="feature">
+        <span class="tile tile-green">LAN</span>
+        <h3>Local network by default</h3>
+        <p>Connections over mobile data or from public addresses are refused before the key is even checked.</p>
+      </li>
+      <li class="feature">
+        <span class="tile tile-violet">TLS</span>
+        <h3>Optional HTTPS</h3>
+        <p>A self-signed certificate, your own PEM files, or a PKCS#12 file. Secrets are encrypted with the Android Keystore.</p>
+      </li>
+      <li class="feature">
+        <span class="tile tile-cyan">NET</span>
+        <h3>Public access, built in</h3>
+        <p>A fixed HTTPS address through the built-in Cloudflare Tunnel. Works on mobile data, with no port forwarding.</p>
+      </li>
+      <li class="feature">
+        <span class="tile tile-green">24/7</span>
+        <h3>Made to keep running</h3>
+        <p>A foreground service that survives reboots, with a local database that compacts itself.</p>
+      </li>
+      <li class="feature">
+        <span class="tile tile-cyan">CHAT</span>
+        <h3>Companion app</h3>
+        <p>The gateway's texts as conversations on another phone, with contact names and replies on the right SIM.</p>
+      </li>
+      <li class="feature">
+        <span class="tile tile-violet">?</span>
+        <h3>Help built in</h3>
+        <p>The <strong>?</strong> on every screen of the app opens the matching page of the user guide.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="section" id="reach">
+    <div class="section-head">
+      <p class="eyebrow">Connectivity</p>
+      <h2>Three ways for your systems to reach the phone.</h2>
+      <p>There is no cloud in the middle, so your app and the phone have to be able to talk to each
+        other. Pick whichever fits. Every request still needs an API key.</p>
+    </div>
+    <figure class="figure">
+      <img src="docs/images/connect-options.svg" alt="Three ways to reach the gateway: the same Wi-Fi or LAN, a VPN such as Tailscale or WireGuard, or the Cloudflare Tunnel." loading="lazy">
+    </figure>
+    <ol class="reach-list">
+      <li><strong>The same Wi-Fi or LAN.</strong> Works with the default settings.</li>
+      <li><strong>A VPN</strong> such as Tailscale or WireGuard, on both the phone and your computer.</li>
+      <li><strong>The built-in <a href="docs/tunnel.html">Cloudflare Tunnel</a></strong>, for a public HTTPS address that also works on mobile data.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quick-start">
+    <div class="section-head">
+      <p class="eyebrow">Quick start</p>
+      <h2>From spare phone to first text in a few minutes.</h2>
+    </div>
+    <ol class="steps">
+      <li>
+        <h3>Install the APK</h3>
+        <p>Download <code>sms-gateway-&lt;version&gt;.apk</code> from the <a href="https://github.com/jpbaking/sms-gateway-android/releases/latest">latest release</a> and open it on the phone. If Play Protect complains, <a href="docs/troubleshooting.html#the-install-is-blocked">here's what to do</a>.</p>
+      </li>
+      <li>
+        <h3>Set it up</h3>
+        <p>Open the app, tap <strong>Grant permissions</strong>, then <strong>Allow running in background</strong>, then <strong>Start server</strong>.</p>
+      </li>
+      <li>
+        <h3>Create an API key</h3>
+        <p>In <strong>Settings → API keys</strong>, tap <strong>New key</strong> and copy it. It is only shown once.</p>
+      </li>
+      <li>
+        <h3>Send a message</h3>
+        <p>Call <code>POST /api/v1/messages</code> with the key, like the example above. Then <a href="docs/webhooks.html">add a webhook</a> to hear back.</p>
+      </li>
+    </ol>
+    <p class="section-cta"><a class="btn btn-ghost" href="docs/getting-started.html">Read the full walkthrough</a></p>
+  </section>
+
+  <section class="section" id="download">
+    <div class="section-head">
+      <p class="eyebrow">Download</p>
+      <h2>Two apps, one release.</h2>
+      <p>Every <a href="https://github.com/jpbaking/sms-gateway-android/releases">release</a> has
+        both APKs. Updates install over the previous version and keep your settings and data.</p>
+    </div>
+    <div class="downloads">
+      <a class="download-card download-gateway" href="https://github.com/jpbaking/sms-gateway-android/releases/latest">
+        <span class="download-kicker">For the phone with the SIM cards</span>
+        <span class="download-name">SMS Gateway</span>
+        <span class="download-text">The gateway itself: the HTTP API, webhooks, and the message database.</span>
+        <code>sms-gateway-&lt;version&gt;.apk</code>
+      </a>
+      <a class="download-card download-companion" href="https://github.com/jpbaking/sms-gateway-android/releases/latest">
+        <span class="download-kicker">Optional, for another phone</span>
+        <span class="download-name">Gateway SMS</span>
+        <span class="download-text">A messaging app that shows the gateway's texts as chats and replies through it.</span>
+        <code>gateway-sms-companion-&lt;version&gt;.apk</code>
+      </a>
+    </div>
+    <p class="fine-print">Distributed as APKs rather than on the Play Store, because Google limits SMS
+      permissions on Play to default SMS apps. To check a download, compare
+      <code>sha256sum sms-gateway-*.apk</code> with the release's <code>SHA256SUMS.txt</code>.</p>
+  </section>
+
+  <section class="section" id="docs">
+    <div class="section-head">
+      <p class="eyebrow">Documentation</p>
+      <h2>The user guide.</h2>
+      <p>Every screen, setting and endpoint, explained. The app's <strong>?</strong> buttons open the
+        same pages.</p>
+    </div>
+    <div class="doc-cards">
+{{docCards}}
+    </div>
+  </section>
+
+</main>
+{{footer}}
+</body>
+</html>

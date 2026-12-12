@@ -13,3 +13,7 @@ build/
 
 # Built by scripts/build-cloudflared.sh
 /app/src/main/jniLibs/
+
+# Website build (site/)
+/site/node_modules/
+/site/dist/
