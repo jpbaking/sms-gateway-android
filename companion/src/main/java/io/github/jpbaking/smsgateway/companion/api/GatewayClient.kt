@@ -33,10 +33,13 @@ data class GatewayConfig(
     val apiKey: String,
     /** SHA-256 fingerprint of a self-signed gateway certificate to trust, or null. */
     val pinnedSha256: String?,
+    /** Optional Cloudflare Access service-token credentials. Both must be set to send them. */
+    val accessClientId: String? = null,
+    val accessClientSecret: String? = null,
 )
 
 /** The gateway answered with an error status. */
-class ApiException(val code: Int, message: String) : IOException(message)
+class ApiException(val code: Int, message: String, val accessRefused: Boolean = false) : IOException(message)
 
 /** What the event stream reports, in order. */
 sealed interface StreamSignal {
@@ -53,8 +56,8 @@ class GatewayClient(val config: GatewayConfig) {
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)
-            // The gateway never redirects. Following one would send the API key (a custom header,
-            // which OkHttp keeps across hosts) to wherever the redirect points.
+            // The gateway never redirects. Following one would send the API key and any Access
+            // headers (custom headers, which OkHttp keeps across hosts) to wherever the redirect points.
             .followRedirects(false)
             .followSslRedirects(false),
         config.pinnedSha256,
@@ -70,6 +73,14 @@ class GatewayClient(val config: GatewayConfig) {
         .url(config.baseUrl + path)
         .header("X-API-Key", config.apiKey)
         .header("Accept", "application/json")
+        .apply {
+            val id = config.accessClientId?.trim()?.takeIf { it.isNotEmpty() }
+            val secret = config.accessClientSecret?.trim()?.takeIf { it.isNotEmpty() }
+            if (id != null && secret != null) {
+                header("CF-Access-Client-Id", id)
+                header("CF-Access-Client-Secret", secret)
+            }
+        }
 
     suspend fun health(): Health = apiJson.decodeFromString(Health.serializer(), call(request("/health").build()))
 
@@ -139,6 +150,13 @@ class GatewayClient(val config: GatewayConfig) {
         private fun errorFor(response: Response): ApiException {
             val text = runCatching { response.body?.string() }.getOrNull().orEmpty()
             val message = runCatching { apiJson.decodeFromString(ErrorBody.serializer(), text).error }.getOrNull()
+            if (message == null && isAccessRefusal(response, text)) {
+                return ApiException(
+                    response.code,
+                    "Cloudflare Access refused the request. Check the Access client ID and secret.",
+                    accessRefused = true,
+                )
+            }
             return ApiException(
                 response.code,
                 message ?: when (response.code) {
@@ -149,6 +167,18 @@ class GatewayClient(val config: GatewayConfig) {
                     else -> "The gateway answered ${response.code}"
                 },
             )
+        }
+
+        private fun isAccessRefusal(response: Response, bodyText: String): Boolean {
+            if (response.code in 300..399) {
+                return response.header("Location").orEmpty().contains("cloudflareaccess.com", ignoreCase = true)
+            }
+            if (response.code == 403) {
+                val contentType = response.header("Content-Type").orEmpty()
+                if (contentType.contains("json", ignoreCase = true)) return false
+                return contentType.contains("html", ignoreCase = true) || bodyText.isNotBlank()
+            }
+            return false
         }
 
         /**

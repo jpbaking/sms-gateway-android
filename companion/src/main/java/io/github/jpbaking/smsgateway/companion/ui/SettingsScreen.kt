@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -58,7 +59,11 @@ fun SettingsScreen(app: CompanionApp, back: () -> Unit) {
     var url by rememberSaveable { mutableStateOf(saved?.baseUrl.orEmpty()) }
     var apiKey by rememberSaveable { mutableStateOf(saved?.apiKey.orEmpty()) }
     var pin by rememberSaveable { mutableStateOf(saved?.pinnedSha256.orEmpty()) }
+    var accessClientId by rememberSaveable { mutableStateOf(saved?.accessClientId.orEmpty()) }
+    var accessClientSecret by rememberSaveable { mutableStateOf(saved?.accessClientSecret.orEmpty()) }
     var showKey by rememberSaveable { mutableStateOf(false) }
+    var showAccessSecret by rememberSaveable { mutableStateOf(false) }
+    var accessExpanded by rememberSaveable { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var canSaveAnyway by remember { mutableStateOf(false) }
@@ -81,7 +86,14 @@ fun SettingsScreen(app: CompanionApp, back: () -> Unit) {
                 return null
             }
         }
-        return GatewayConfig(base, apiKey.trim(), p)
+        val accessId = accessClientId.trim().takeIf { it.isNotEmpty() }
+        val accessSecret = accessClientSecret.trim().takeIf { it.isNotEmpty() }
+        if ((accessId == null) != (accessSecret == null)) {
+            error = "Enter both the Cloudflare Access client ID and client secret, or leave both empty."
+            accessExpanded = true
+            return null
+        }
+        return GatewayConfig(base, apiKey.trim(), p, accessId, accessSecret)
     }
 
     fun save(cfg: GatewayConfig) {
@@ -181,6 +193,65 @@ fun SettingsScreen(app: CompanionApp, back: () -> Unit) {
                 trailingIcon = { TextButton(onClick = { showKey = !showKey }) { Text(if (showKey) "Hide" else "Show") } },
                 modifier = Modifier.fillMaxWidth(),
             )
+
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Cloudflare Access", style = MaterialTheme.typography.titleSmall)
+                            if (!accessExpanded && accessClientId.isNotBlank() && accessClientSecret.isNotBlank()) {
+                                Text(
+                                    "Service token configured",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        TextButton(onClick = { accessExpanded = !accessExpanded }) {
+                            Text(if (accessExpanded) "Hide" else "Show")
+                        }
+                    }
+                    Text(
+                        "Only if the gateway's URL is protected by Cloudflare Access with a service token.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (accessExpanded) {
+                        OutlinedTextField(
+                            value = accessClientId,
+                            onValueChange = { accessClientId = it },
+                            label = { Text("Client ID") },
+                            placeholder = { Text("xxxxxxxx.access") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        OutlinedTextField(
+                            value = accessClientSecret,
+                            onValueChange = { accessClientSecret = it },
+                            label = { Text("Client secret") },
+                            singleLine = true,
+                            visualTransformation = if (showAccessSecret) VisualTransformation.None else PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                            trailingIcon = {
+                                TextButton(onClick = { showAccessSecret = !showAccessSecret }) {
+                                    Text(if (showAccessSecret) "Hide" else "Show")
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        if (accessClientId.isNotBlank() || accessClientSecret.isNotBlank()) {
+                            TextButton(onClick = {
+                                accessClientId = ""
+                                accessClientSecret = ""
+                            }) { Text("Clear service token") }
+                        }
+                    }
+                }
+            }
 
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

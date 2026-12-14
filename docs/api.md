@@ -5,6 +5,10 @@ Base URL: `http://<phone-ip>:<port>`, shown in the app. The default port is `808
 - Requests and responses are JSON (`Content-Type: application/json`).
 - Every `/api/v1` endpoint needs an API key, sent as `X-API-Key: <key>` **or**
   `Authorization: Bearer <key>`.
+- If the gateway's tunnel URL is protected by
+  [Cloudflare Access](tunnel.md#protect-with-cloudflare-access), also include the service-token
+  headers `CF-Access-Client-Id: <id>.access` and `CF-Access-Client-Secret: <secret>` on every
+  request.
 - Each key has [scopes](#scopes) that say what it may do.
 - Errors look like `{"error": "what went wrong"}`, with a matching HTTP status.
 

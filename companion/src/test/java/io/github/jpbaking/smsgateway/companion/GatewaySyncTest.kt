@@ -126,4 +126,19 @@ class GatewaySyncTest {
         assertTrue(state.authFailed)
         job.cancelAndJoin()
     }
+
+    @Test
+    fun `reports a Cloudflare Access refusal as offline instead of polling`() = runBlocking {
+        eventsResponse = {
+            MockResponse()
+                .setResponseCode(403)
+                .setHeader("Content-Type", "text/html; charset=UTF-8")
+                .setBody("<html><body>Access denied</body></html>")
+        }
+        val sync = sync()
+        val job = launch(Dispatchers.Default) { sync.runWhileVisible() }
+        val state = withTimeout(5_000) { sync.state.first { it is LinkState.Offline } } as LinkState.Offline
+        assertTrue(state.message.contains("Cloudflare Access"))
+        job.cancelAndJoin()
+    }
 }

@@ -52,6 +52,9 @@ flowchart LR
    [Releases page](https://github.com/jpbaking/sms-gateway-android/releases), next to the gateway's
    own APK. It has the same version as the gateway release it came with.
 4. Enter the gateway URL and the API key, and tap **Save**. The app checks both before saving.
+   If the gateway's URL is behind [Cloudflare Access](tunnel.md#protect-with-cloudflare-access)
+   with a service token, expand **Cloudflare Access** and enter the **Client ID** and **Client
+   secret** as well.
 
 | Gateway URL | When |
 | --- | --- |
@@ -117,10 +120,11 @@ gets a new certificate, Save shows the new fingerprint to compare again.
 
 ## Good to know
 
-- The API key is stored encrypted with the Android Keystore, and is left out of backups and of the
-  copy Android makes when you move to a new phone. Enter it again there.
+- The API key and any Cloudflare Access service-token credentials are stored encrypted with the
+  Android Keystore, and are left out of backups and of the copy Android makes when you move to a
+  new phone. Enter them again there.
 - The app never follows a redirect. If the address you entered answers with one, the app says so
-  and sends the API key nowhere else. Enter the gateway's own URL.
+  and sends the API key and Access headers nowhere else. Enter the gateway's own URL.
 - Without the **Follow the event stream** permission the key can't open the stream, and the app
   refreshes every 15 seconds while it's open instead.
 - The app loads the newest 500 messages, and **Load older messages** fetches more.
@@ -134,6 +138,7 @@ gets a new certificate, Save shows the new fingerprint to compare again.
 | "The gateway didn't accept the API key" | The key was revoked, regenerated or switched off on the gateway. Create a new one there, and enter it under **Settings** |
 | "The gateway's certificate isn't trusted" | The gateway has a new certificate, or one this phone was never told to trust. Tap **Save** in **Settings**, compare the fingerprint it shows with the one in the gateway app, and tap **Trust** if they match |
 | "The address answered with a redirect" | The URL doesn't point at the gateway itself, for example a login page or a different port. Enter the address the gateway shows on its **Status** tab |
+| "Cloudflare Access refused the request" | The gateway URL is behind Cloudflare Access and the service token is missing, wrong, expired, or not matched by a **Service Auth** policy. Expand **Cloudflare Access** in **Settings** and check the **Client ID** and **Client secret** |
 | "No live updates, so this refreshes every 15 seconds" | Turn on **Settings → Event stream** on the gateway, and give this phone's key the **Follow the event stream** permission |
 | A `403` error when sending or loading | The key lacks a permission. On the gateway, open **Settings → API keys → Permissions** for it and tick **Send messages** and **Read all messages** |
 | Numbers instead of names | Allow the contacts permission. The banner at the top of the list offers it again |

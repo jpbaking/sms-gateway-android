@@ -72,6 +72,34 @@ removing its token while in **Tunnel only** asks first, then switches **Who can 
 Give the key you use over the tunnel only the [scopes](api.md#scopes) it needs. A public URL is
 the place where a leaked key costs the most.
 
+## Protect with Cloudflare Access
+
+By default, anyone who knows your tunnel's URL can reach the phone (where the gateway rejects
+requests without a valid API key). To stop unauthenticated traffic at Cloudflare's edge before it
+ever reaches the phone, put the tunnel hostname behind a **Cloudflare Access** application with a
+service token:
+
+1. In the [Cloudflare dashboard](https://one.dash.cloudflare.com/), open **Zero Trust > Access >
+   Service Auth > Service Tokens** and create a service token. Save the **Client ID** and **Client
+   secret** (the secret is shown once) and note the expiry date (one year by default) so you can
+   rotate it before it expires. Service tokens do not use Zero Trust seats.
+2. Open **Zero Trust > Access > Applications** and add a **Self-hosted** application for your
+   tunnel hostname (for example `sms.example.com`).
+3. Add a policy with action **Service Auth** (not *Allow*, which expects a person to sign in) that
+   includes the service token you created.
+4. Send both `CF-Access-Client-Id` and `CF-Access-Client-Secret` on every request alongside your
+   API key:
+
+```sh
+curl https://sms.example.com/api/v1/sims \
+  -H "CF-Access-Client-Id: <id>.access" \
+  -H "CF-Access-Client-Secret: <secret>" \
+  -H "X-API-Key: sgw_…"
+```
+
+The gateway app itself needs no change — only clients do. In the [companion app](companion.md),
+expand **Cloudflare Access** under **Settings** and enter the **Client ID** and **Client secret**.
+
 ## Reconnecting
 
 The tunnel is meant to stay up unattended:

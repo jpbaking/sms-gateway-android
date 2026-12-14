@@ -128,6 +128,9 @@ server:
 - **For access from outside your network, use a VPN** such as Tailscale or WireGuard, or the
   [Cloudflare Tunnel](tunnel.md). Don't port-forward the gateway to the internet: in **Local
   network** mode the gateway refuses those connections anyway.
+- **Optionally put [Cloudflare Access](tunnel.md#protect-with-cloudflare-access) in front of the
+  tunnel** with a *Service Auth* policy and a service token. Cloudflare then checks the service
+  token at its edge, so unauthenticated traffic never reaches the phone.
 - Use `https://` webhook URLs when the receiving server is outside your local network.
 - Keep `"insecure": false` (the default) on webhooks. `true` skips certificate checks for that
   webhook, so anyone on the network path could receive its deliveries. Use it for dev/test servers
