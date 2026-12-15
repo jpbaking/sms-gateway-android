@@ -42,6 +42,8 @@ import io.github.jpbaking.smsgateway.service.GatewayService
 import io.github.jpbaking.smsgateway.service.ServerState
 import io.github.jpbaking.smsgateway.service.localIpv4Addresses
 import io.github.jpbaking.smsgateway.tunnel.TunnelState
+import io.github.jpbaking.smsgateway.updater.ApkInstaller
+import io.github.jpbaking.smsgateway.updater.UpdateState
 
 private val requiredPermissions: Array<String> = buildList {
     add(Manifest.permission.SEND_SMS)
@@ -58,7 +60,12 @@ internal fun StatusScreen(app: GatewayApp, padding: PaddingValues, openSettings:
     var refresh by remember { mutableIntStateOf(0) }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) refresh++ }
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                refresh++
+                app.updater.refreshFromDisk()
+            }
+        }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
@@ -75,6 +82,8 @@ internal fun StatusScreen(app: GatewayApp, padding: PaddingValues, openSettings:
     val state by GatewayService.state.collectAsStateWithLifecycle()
     val keys by remember { app.apiKeys.observe() }.collectAsStateWithLifecycle(initialValue = null)
     val sims = remember(refresh) { app.sims.activeSims() }
+    val updateState by app.updater.state.collectAsStateWithLifecycle()
+    val canInstallUpdates = remember(refresh) { ApkInstaller.canRequestPackageInstalls(context) }
 
     ScreenColumn(padding) {
         if (missing.isNotEmpty()) {
@@ -83,6 +92,8 @@ internal fun StatusScreen(app: GatewayApp, padding: PaddingValues, openSettings:
                 Button(onClick = { permissionLauncher.launch(requiredPermissions) }) { Text("Grant permissions") }
             }
         }
+
+        UpdateBannerCard(app, updateState, canInstallUpdates, openAbout = { openSettings(SettingsPage.ABOUT) })
 
         ServerCard(app, state)
 

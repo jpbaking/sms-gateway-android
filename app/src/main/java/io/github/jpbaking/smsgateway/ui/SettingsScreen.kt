@@ -51,7 +51,7 @@ internal enum class SettingsPage(val title: String, val summary: String, val hel
     WEBHOOKS("Webhooks", "Where messages are forwarded, and retries", "webhooks.md"),
     EVENT_STREAM("Event stream", "Live events for client apps (SSE)", "events.md"),
     STORAGE("Storage", "How long messages are kept", "settings.md#storage"),
-    ABOUT("About", "Version, help and source code", "README.md"),
+    ABOUT("About", "Version, updates, help and source code", "README.md"),
 }
 
 @Composable
@@ -98,6 +98,7 @@ internal fun SettingsPageContent(app: GatewayApp, page: SettingsPage, padding: P
                     ValueRow("Version", BuildConfig.VERSION_NAME)
                     ValueRow("App ID", BuildConfig.APPLICATION_ID, monospace = true)
                 }
+                UpdateSection(app)
                 HelpLinks()
             }
         }

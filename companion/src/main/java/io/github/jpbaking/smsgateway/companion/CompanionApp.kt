@@ -9,6 +9,7 @@ import io.github.jpbaking.smsgateway.companion.contacts.Contacts
 import io.github.jpbaking.smsgateway.companion.data.ReadState
 import io.github.jpbaking.smsgateway.companion.data.Settings
 import io.github.jpbaking.smsgateway.companion.sync.GatewaySync
+import io.github.jpbaking.smsgateway.updater.AppUpdater
 import kotlinx.coroutines.launch
 
 class CompanionApp : Application() {
@@ -20,6 +21,8 @@ class CompanionApp : Application() {
         private set
     lateinit var sync: GatewaySync
         private set
+    lateinit var updater: AppUpdater
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -27,6 +30,12 @@ class CompanionApp : Application() {
         readState = ReadState(this)
         contacts = Contacts(this)
         sync = GatewaySync(settings.config, onFirstLoad = readState::setBaselineIfUnset)
+        updater = AppUpdater(
+            context = this,
+            currentVersion = BuildConfig.VERSION_NAME,
+            apkAssetPrefix = AppUpdater.COMPANION_APK_PREFIX,
+            appName = "Gateway SMS",
+        )
 
         // The gateway connection lives only while the app is on screen (no background service).
         // ProcessLifecycleOwner waits a moment before reporting "stopped", so rotating the screen
@@ -35,6 +44,7 @@ class CompanionApp : Application() {
         process.lifecycleScope.launch {
             process.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 contacts.onPermissionMaybeChanged()
+                updater.refreshFromDisk()
                 sync.runWhileVisible()
             }
         }

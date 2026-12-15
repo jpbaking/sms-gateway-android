@@ -285,6 +285,8 @@ fun SettingsScreen(app: CompanionApp, back: () -> Unit) {
                 }
             }
 
+            UpdateCard(app)
+
             Text(
                 "For live updates, turn on Settings → Event stream in the gateway app. Without it, this app " +
                     "refreshes every 15 seconds while it's open. Nothing is fetched while the app is closed.",

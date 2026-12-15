@@ -12,6 +12,7 @@ import io.github.jpbaking.smsgateway.server.EventStream
 import io.github.jpbaking.smsgateway.sms.SimRepository
 import io.github.jpbaking.smsgateway.sms.SmsSender
 import io.github.jpbaking.smsgateway.tunnel.CloudflaredTunnel
+import io.github.jpbaking.smsgateway.updater.AppUpdater
 import io.github.jpbaking.smsgateway.webhook.WebhookDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -48,6 +49,8 @@ class GatewayApp : Application() {
         private set
     lateinit var notifier: Notifier
         private set
+    lateinit var updater: AppUpdater
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -66,6 +69,13 @@ class GatewayApp : Application() {
         tunnel = CloudflaredTunnel(this, settings)
         cellular = CellularAddresses(this)
         notifier = Notifier(this)
+        updater = AppUpdater(
+            context = this,
+            currentVersion = BuildConfig.VERSION_NAME,
+            apkAssetPrefix = AppUpdater.GATEWAY_APK_PREFIX,
+            appName = "SMS Gateway",
+            scope = scope,
+        )
     }
 
     /**

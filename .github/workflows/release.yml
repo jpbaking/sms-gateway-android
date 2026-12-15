@@ -68,6 +68,7 @@ jobs:
           # The gateway and the companion app share the version and the signing key. They are
           # different apps to Android (different application ids), so one key for both is fine.
           ./gradlew --no-daemon \
+            :updater:testReleaseUnitTest \
             :app:assembleRelease :app:testReleaseUnitTest \
             :companion:assembleRelease :companion:testReleaseUnitTest
           mkdir -p dist
