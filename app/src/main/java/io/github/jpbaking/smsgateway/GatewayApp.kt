@@ -1,8 +1,14 @@
 package io.github.jpbaking.smsgateway
 
 import android.app.Application
+import io.github.jpbaking.smsgateway.backup.BackupAppTag
+import io.github.jpbaking.smsgateway.backup.BackupHost
+import io.github.jpbaking.smsgateway.backup.BackupManager
+import io.github.jpbaking.smsgateway.backup.BackupPayload
+import io.github.jpbaking.smsgateway.backup.ParsedBackupArchive
 import io.github.jpbaking.smsgateway.data.ApiKeys
 import io.github.jpbaking.smsgateway.data.AppDatabase
+import io.github.jpbaking.smsgateway.data.GatewayBackupCodec
 import io.github.jpbaking.smsgateway.data.Settings
 import io.github.jpbaking.smsgateway.data.TunnelMode
 import io.github.jpbaking.smsgateway.maintenance.CleanupWorker
@@ -26,8 +32,13 @@ import kotlinx.coroutines.launch
  * [sender], [sims], [db] and [webhooks], so a second transport can be added next to the
  * HTTP server without touching the SMS code.
  */
-class GatewayApp : Application() {
+class GatewayApp : Application(), BackupHost {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    override val backupAppTag: String = BackupAppTag.GATEWAY
+    override val backupFilePrefix: String = "sms-gateway-backup"
+    override lateinit var backupManager: BackupManager
+        private set
 
     lateinit var db: AppDatabase
         private set
@@ -69,6 +80,7 @@ class GatewayApp : Application() {
         tunnel = CloudflaredTunnel(this, settings)
         cellular = CellularAddresses(this)
         notifier = Notifier(this)
+        backupManager = BackupManager(context = this, host = this, scope = scope)
         updater = AppUpdater(
             context = this,
             currentVersion = BuildConfig.VERSION_NAME,
@@ -90,6 +102,12 @@ class GatewayApp : Application() {
         }
         settings.tunnelMode = TunnelMode.TOKEN
     }
+
+    override suspend fun exportBackupPayload(reason: String): BackupPayload =
+        GatewayBackupCodec.export(this, reason)
+
+    override suspend fun importBackupPayload(archive: ParsedBackupArchive) =
+        GatewayBackupCodec.restore(this, archive)
 
     companion object {
         lateinit var instance: GatewayApp

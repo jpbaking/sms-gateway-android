@@ -23,6 +23,9 @@ sealed interface InstallLaunchResult {
     /** The user must first grant "Install unknown apps" permission for this app. */
     data class NeedsPermission(val settingsIntent: Intent) : InstallLaunchResult
 
+    /** A writable backup folder must be selected so a pre-update backup can run before installing. */
+    data object NeedsBackupFolder : InstallLaunchResult
+
     /** Preparing or committing the install session failed. */
     data class Failed(val message: String) : InstallLaunchResult
 }

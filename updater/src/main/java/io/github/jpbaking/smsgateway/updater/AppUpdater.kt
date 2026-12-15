@@ -1,6 +1,7 @@
 package io.github.jpbaking.smsgateway.updater
 
 import android.content.Context
+import io.github.jpbaking.smsgateway.backup.BackupHost
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +35,7 @@ sealed interface UpdateState {
         val verifiedSha256: Boolean,
         val isMajorUpgrade: Boolean,
     ) : UpdateState
+    data class BackingUpBeforeInstall(val release: ReleaseInfo) : UpdateState
     data class Installing(val release: ReleaseInfo) : UpdateState
     data class Error(val message: String, val release: ReleaseInfo? = null) : UpdateState
 }
@@ -102,6 +104,7 @@ class AppUpdater(
         _config.value = prefs.loadConfig()
         if (_state.value is UpdateState.Checking ||
             _state.value is UpdateState.Downloading ||
+            _state.value is UpdateState.BackingUpBeforeInstall ||
             _state.value is UpdateState.Installing
         ) return
 
@@ -269,9 +272,22 @@ class AppUpdater(
         if (!ApkInstaller.canRequestPackageInstalls(context)) {
             return InstallLaunchResult.NeedsPermission(ApkInstaller.unknownSourcesSettingsIntent(context))
         }
+        val backupHost = appContext as? BackupHost
+        if (backupHost != null && !backupHost.backupManager.hasWritableFolder()) {
+            return InstallLaunchResult.NeedsBackupFolder
+        }
         lastReady = ready
-        _state.value = UpdateState.Installing(ready.release)
         scope.launch {
+            if (backupHost != null) {
+                _state.value = UpdateState.BackingUpBeforeInstall(ready.release)
+                val backupResult = backupHost.backupManager.runBackupNow(reason = "preupdate")
+                if (backupResult.isFailure) {
+                    val reason = backupResult.exceptionOrNull()?.message ?: "Backup failed."
+                    _state.value = UpdateState.Error("Pre-update backup failed: $reason Update aborted.", ready.release)
+                    return@launch
+                }
+            }
+            _state.value = UpdateState.Installing(ready.release)
             val result = ApkInstaller.commitInstallSession(
                 context = context,
                 apkFile = ready.apkFile,

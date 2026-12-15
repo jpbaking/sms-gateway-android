@@ -2,6 +2,8 @@ package io.github.jpbaking.smsgateway.ui
 
 import android.content.Context
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,6 +31,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jpbaking.smsgateway.BuildConfig
 import io.github.jpbaking.smsgateway.GatewayApp
+import io.github.jpbaking.smsgateway.backup.BackupManager
 import io.github.jpbaking.smsgateway.updater.ApkInstaller
 import io.github.jpbaking.smsgateway.updater.InstallLaunchResult
 import io.github.jpbaking.smsgateway.updater.ReleaseInfo
@@ -43,6 +46,8 @@ internal fun UpdateSection(app: GatewayApp) {
     var installError by remember { mutableStateOf<String?>(null) }
     var permissionRefresh by remember { mutableIntStateOf(0) }
     var resumeInstallAfterPermission by remember { mutableStateOf(false) }
+    var folderDialogFor by remember { mutableStateOf<String?>(null) } // "install" or "auto_update"
+    var pendingFolderAction by remember { mutableStateOf<String?>(null) }
 
     val canInstall = remember(permissionRefresh) { ApkInstaller.canRequestPackageInstalls(context) }
 
@@ -62,10 +67,31 @@ internal fun UpdateSection(app: GatewayApp) {
                 // Default to opening the latest release page when install permission isn't granted.
                 openRelease(ctx, release)
             }
+            InstallLaunchResult.NeedsBackupFolder -> {
+                folderDialogFor = "install"
+            }
             is InstallLaunchResult.Failed -> {
                 installError = result.message
             }
         }
+    }
+
+    val backupFolderPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocumentTree(),
+    ) { uri ->
+        val action = pendingFolderAction
+        pendingFolderAction = null
+        if (uri == null) return@rememberLauncherForActivityResult
+        app.backupManager.setBackupFolder(uri)
+            .onSuccess {
+                when (action) {
+                    "install" -> (app.updater.state.value as? UpdateState.ReadyToInstall)?.let {
+                        triggerInstall(context, it.release)
+                    }
+                    "auto_update" -> app.updater.setAutoUpdateEnabled(true)
+                }
+            }
+            .onFailure { installError = it.message ?: "Could not use selected backup folder." }
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -204,6 +230,14 @@ internal fun UpdateSection(app: GatewayApp) {
                 }
             }
 
+            is UpdateState.BackingUpBeforeInstall -> {
+                Text(
+                    "Backing up data before installing ${s.release.tagName}…",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+            }
+
             is UpdateState.Installing -> {
                 Text(
                     "Installing ${s.release.tagName}… The app will restart when finished.",
@@ -230,9 +264,15 @@ internal fun UpdateSection(app: GatewayApp) {
         SwitchRow(
             label = "Auto-update (non-major)",
             checked = config.autoUpdateEnabled,
-            onCheckedChange = { app.updater.setAutoUpdateEnabled(it) },
-            detail = "Periodically checks GitHub and installs minor/patch updates automatically on Android 12+ " +
-                "(when install permission is granted). Major upgrades always need manual action.",
+            onCheckedChange = { enable ->
+                if (enable && !app.backupManager.hasWritableFolder()) {
+                    folderDialogFor = "auto_update"
+                } else {
+                    app.updater.setAutoUpdateEnabled(enable)
+                }
+            },
+            detail = "Periodically checks GitHub, backs up first, and installs minor/patch updates automatically on " +
+                "Android 12+ (when install permission is granted). Major upgrades always need manual action.",
         )
 
         if (config.autoUpdateEnabled) {
@@ -265,6 +305,22 @@ internal fun UpdateSection(app: GatewayApp) {
             )
         }
     }
+
+    folderDialogFor?.let { action ->
+        ConfirmDialog(
+            title = "Select backup folder first",
+            text = "A backup is created automatically before installing updates. If backup fails, " +
+                "the update is aborted.\n\n" + BackupManager.UNENCRYPTED_WARNING,
+            confirmLabel = "Choose folder",
+            destructive = false,
+            onDismiss = { folderDialogFor = null },
+            onConfirm = {
+                folderDialogFor = null
+                pendingFolderAction = action
+                backupFolderPicker.launch(null)
+            },
+        )
+    }
 }
 
 @Composable
@@ -288,8 +344,10 @@ internal fun UpdateBannerCard(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (canInstall) {
                         Button(onClick = {
-                            if (app.updater.install(context) is InstallLaunchResult.NeedsPermission) {
-                                app.updater.openReleasePage(context, state.release)
+                            when (app.updater.install(context)) {
+                                is InstallLaunchResult.NeedsPermission -> app.updater.openReleasePage(context, state.release)
+                                InstallLaunchResult.NeedsBackupFolder -> openAbout()
+                                else -> Unit
                             }
                         }) { Text("Install update") }
                         OutlinedButton(onClick = { app.updater.openReleasePage(context, state.release) }) {

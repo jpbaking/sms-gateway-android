@@ -2,6 +2,8 @@ package io.github.jpbaking.smsgateway.companion.ui
 
 import android.content.Context
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
@@ -34,6 +37,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jpbaking.smsgateway.backup.BackupManager
 import io.github.jpbaking.smsgateway.companion.BuildConfig
 import io.github.jpbaking.smsgateway.companion.CompanionApp
 import io.github.jpbaking.smsgateway.updater.ApkInstaller
@@ -52,6 +56,8 @@ internal fun UpdateCard(app: CompanionApp) {
     var installError by remember { mutableStateOf<String?>(null) }
     var permissionRefresh by remember { mutableIntStateOf(0) }
     var resumeInstallAfterPermission by remember { mutableStateOf(false) }
+    var folderDialogFor by remember { mutableStateOf<String?>(null) } // "install" or "auto_update"
+    var pendingFolderAction by remember { mutableStateOf<String?>(null) }
 
     val canInstall = remember(permissionRefresh) { ApkInstaller.canRequestPackageInstalls(context) }
 
@@ -71,10 +77,31 @@ internal fun UpdateCard(app: CompanionApp) {
                 // Default to opening the latest release page when install permission isn't granted.
                 openRelease(ctx, release)
             }
+            InstallLaunchResult.NeedsBackupFolder -> {
+                folderDialogFor = "install"
+            }
             is InstallLaunchResult.Failed -> {
                 installError = result.message
             }
         }
+    }
+
+    val backupFolderPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocumentTree(),
+    ) { uri ->
+        val action = pendingFolderAction
+        pendingFolderAction = null
+        if (uri == null) return@rememberLauncherForActivityResult
+        app.backupManager.setBackupFolder(uri)
+            .onSuccess {
+                when (action) {
+                    "install" -> (app.updater.state.value as? UpdateState.ReadyToInstall)?.let {
+                        triggerInstall(context, it.release)
+                    }
+                    "auto_update" -> app.updater.setAutoUpdateEnabled(true)
+                }
+            }
+            .onFailure { installError = it.message ?: "Could not use selected backup folder." }
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -215,6 +242,14 @@ internal fun UpdateCard(app: CompanionApp) {
                     }
                 }
 
+                is UpdateState.BackingUpBeforeInstall -> {
+                    Text(
+                        "Backing up data before installing ${s.release.tagName}…",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                }
+
                 is UpdateState.Installing -> {
                     Text(
                         "Installing ${s.release.tagName}… The app will close while updating.",
@@ -251,7 +286,13 @@ internal fun UpdateCard(app: CompanionApp) {
                 Spacer(Modifier.width(8.dp))
                 Switch(
                     checked = config.autoUpdateEnabled,
-                    onCheckedChange = { app.updater.setAutoUpdateEnabled(it) },
+                    onCheckedChange = { enable ->
+                        if (enable && !app.backupManager.hasWritableFolder()) {
+                            folderDialogFor = "auto_update"
+                        } else {
+                            app.updater.setAutoUpdateEnabled(enable)
+                        }
+                    },
                 )
             }
 
@@ -286,6 +327,27 @@ internal fun UpdateCard(app: CompanionApp) {
             }
         }
     }
+
+    folderDialogFor?.let { action ->
+        AlertDialog(
+            onDismissRequest = { folderDialogFor = null },
+            title = { Text("Select backup folder first") },
+            text = {
+                Text(
+                    "A backup is created automatically before installing updates. If backup fails, " +
+                        "the update is aborted.\n\n" + BackupManager.UNENCRYPTED_WARNING,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    folderDialogFor = null
+                    pendingFolderAction = action
+                    backupFolderPicker.launch(null)
+                }) { Text("Choose folder") }
+            },
+            dismissButton = { TextButton(onClick = { folderDialogFor = null }) { Text("Cancel") } },
+        )
+    }
 }
 
 @Composable
@@ -301,8 +363,10 @@ internal fun UpdateBanner(app: CompanionApp, openSettings: () -> Unit) {
                 action = if (canInstall) "Install" else "Release page",
                 onAction = {
                     if (canInstall) {
-                        if (app.updater.install(context) is InstallLaunchResult.NeedsPermission) {
-                            app.updater.openReleasePage(context, s.release)
+                        when (app.updater.install(context)) {
+                            is InstallLaunchResult.NeedsPermission -> app.updater.openReleasePage(context, s.release)
+                            InstallLaunchResult.NeedsBackupFolder -> openSettings()
+                            else -> Unit
                         }
                     } else {
                         app.updater.openReleasePage(context, s.release)

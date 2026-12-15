@@ -19,6 +19,7 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import io.github.jpbaking.smsgateway.backup.BackupHost
 import java.io.File
 import java.util.concurrent.TimeUnit
 
@@ -132,12 +133,25 @@ class UpdateCheckWorker(
             }
         }
 
-        // On Android 12+ with install permission granted, commit an unattended self-update
-        // session directly. Android replaces the app and broadcasts MY_PACKAGE_REPLACED
-        // (which restarts GatewayService via BootReceiver and clears cache via PackageReplacedReceiver).
+        // On Android 12+ with install permission granted, run a pre-update backup first and then
+        // commit an unattended self-update session. If backup fails, abort the auto-update!
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             ApkInstaller.canRequestPackageInstalls(applicationContext)
         ) {
+            val backupHost = applicationContext as? BackupHost
+            if (backupHost != null) {
+                val backupResult = backupHost.backupManager.runBackupNow(reason = "preupdate")
+                if (backupResult.isFailure) {
+                    val reason = backupResult.exceptionOrNull()?.message ?: "Backup folder not accessible."
+                    postNotification(
+                        appName = appName,
+                        title = "$appName ${release.tagName} paused",
+                        text = "Auto-update aborted because pre-update backup failed: $reason",
+                        releaseUrl = release.htmlUrl,
+                    )
+                    return Result.success()
+                }
+            }
             val committed = ApkInstaller.commitInstallSession(
                 context = applicationContext,
                 apkFile = apkFile,

@@ -50,7 +50,7 @@ internal enum class SettingsPage(val title: String, val summary: String, val hel
     API_KEYS("API keys", "Who may use the API, and what each key may do", "security.md#api-keys"),
     WEBHOOKS("Webhooks", "Where messages are forwarded, and retries", "webhooks.md"),
     EVENT_STREAM("Event stream", "Live events for client apps (SSE)", "events.md"),
-    STORAGE("Storage", "How long messages are kept", "settings.md#storage"),
+    STORAGE("Storage & backup", "Retention, database, backup and restore", "settings.md#storage"),
     ABOUT("About", "Version, updates, help and source code", "README.md"),
 }
 
@@ -92,7 +92,10 @@ internal fun SettingsPageContent(app: GatewayApp, page: SettingsPage, padding: P
                 WebhookRetrySettings(app)
             }
             SettingsPage.EVENT_STREAM -> EventStreamSettings(app)
-            SettingsPage.STORAGE -> StorageSettings(app)
+            SettingsPage.STORAGE -> {
+                BackupSection(app)
+                StorageSettings(app)
+            }
             SettingsPage.ABOUT -> {
                 Section("About") {
                     ValueRow("Version", BuildConfig.VERSION_NAME)

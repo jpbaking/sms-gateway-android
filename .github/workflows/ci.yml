@@ -42,7 +42,7 @@ jobs:
           key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: robolectric-
       - name: Build debug APK and run unit tests
-        run: ./gradlew --no-daemon :updater:testDebugUnitTest :app:assembleDebug :app:testDebugUnitTest
+        run: ./gradlew --no-daemon :backup:testDebugUnitTest :updater:testDebugUnitTest :app:assembleDebug :app:testDebugUnitTest
       - uses: actions/upload-artifact@v7
         with:
           name: sms-gateway-debug-apk
