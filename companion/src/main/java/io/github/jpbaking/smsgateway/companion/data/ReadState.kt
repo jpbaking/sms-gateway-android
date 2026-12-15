@@ -47,6 +47,16 @@ class ReadState(context: Context) {
         _baseline.value = 0L
     }
 
+    /** Replaces all read-state entries atomically (used when restoring a backup). */
+    fun replaceAll(newBaseline: Long, newReadUpTo: Map<String, Long>) {
+        val editor = prefs.edit().clear()
+        if (newBaseline > 0L) editor.putLong(KEY_BASELINE, newBaseline)
+        newReadUpTo.forEach { (k, v) -> editor.putLong(PREFIX + k, v) }
+        editor.apply()
+        _baseline.value = newBaseline
+        _readUpTo.value = newReadUpTo.toMap()
+    }
+
     private companion object {
         const val PREFIX = "c:"
         const val KEY_BASELINE = "baseline"

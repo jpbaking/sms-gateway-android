@@ -58,6 +58,11 @@ class Settings(context: Context) {
         )
     }
 
+    fun clear() {
+        prefs.edit().clear().apply()
+        _config.value = null
+    }
+
     private companion object {
         const val KEY_URL = "gateway_url"
         const val KEY_API_KEY = "api_key"

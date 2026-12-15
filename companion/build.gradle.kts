@@ -76,6 +76,8 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":backup"))
+    implementation(project(":updater"))
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 
     implementation(libs.androidx.core.ktx)

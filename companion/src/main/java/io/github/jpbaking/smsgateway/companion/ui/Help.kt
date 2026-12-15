@@ -20,15 +20,17 @@ import io.github.jpbaking.smsgateway.companion.R
 fun docsUrl(page: String): String =
     "https://github.com/jpbaking/sms-gateway-android/blob/${BuildConfig.DOCS_REF}/docs/$page"
 
-/** Opens [docsUrl] for [page] in the browser, or says so if there's no browser to open it in. */
-fun openHelp(context: Context, page: String) {
-    val url = docsUrl(page)
+/** Opens [url] in the browser, or says so if there's no browser to open it in. */
+fun openUrl(context: Context, url: String) {
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     } catch (e: ActivityNotFoundException) {
         Toast.makeText(context, "No browser found to open $url", Toast.LENGTH_LONG).show()
     }
 }
+
+/** Opens [docsUrl] for [page] in the browser, or says so if there's no browser to open it in. */
+fun openHelp(context: Context, page: String) = openUrl(context, docsUrl(page))
 
 /** The "?" in a top bar: opens the user guide at [page]. */
 @Composable
