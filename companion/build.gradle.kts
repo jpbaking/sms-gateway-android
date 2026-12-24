@@ -110,4 +110,6 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)
+    // Makes the certificates for the HTTPS tests.
+    testImplementation(libs.okhttp.tls)
 }

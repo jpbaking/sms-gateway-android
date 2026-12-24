@@ -6,7 +6,7 @@
 - Done when: the Full verification command exits 0, and the release APKs' package, permissions, SDK versions, and exported components match those built from the baseline commit.
 - Goal status: executing
 - Goal status meaning: drafting | approved | executing | blocked-on-human | in-review | awaiting-acceptance | completed | abandoned
-- Last completed phase: phase-0004
+- Last completed phase: phase-0005
 
 ## Execution
 - Execution mode: delegated
@@ -28,13 +28,13 @@
 - [done] phase-0002 — Update the libraries
 - [done] phase-0003 — Build on Java 25 LTS
 - [done] phase-0004 — Update the website build to Node.js 26 LTS
-- [ongoing] phase-0005 — Cover the companion's certificate pinning with tests
+- [done] phase-0005 — Cover the companion's certificate pinning with tests
 
 ## Handoff
-- Current position: phase-0005 executing
-- Next role: executor
-- Next action: finish phase-0005
-- Last verified evidence: phase-0004 Verify block exit 0 (site build, npm audit, actionlint)
+- Current position: phase-0005 done
+- Next role: planner
+- Next action: review phase-0005 and continue
+- Last verified evidence: phase-0005 Verify block exit 0 (33 companion tests, release build)
 - Blockers: none
 
 ## Review
@@ -67,3 +67,4 @@
 - planner corrected phase-0003: its closing evidence was wrong, release unit tests were missing under Android Gradle plugin 9; fixed, and the release workflow's command added to Full verification
 - planner verified phase-0004: diff and evidence read; one JSON sample in docs/webhooks.html is coloured differently by highlight.js 11.13, which is accepted
 - delegated phase-0005
+- executor finished phase-0005: Verify exit 0, pinning covered by 5 tests; found an older fault in fetchCertificate, see the phase evidence
