@@ -28,11 +28,12 @@
 - [done] phase-0002 — Update the libraries
 - [todo] phase-0003 — Build on Java 25 LTS
 - [todo] phase-0004 — Update the website build to Node.js 26 LTS
+- [todo] phase-0005 — Cover the companion's certificate pinning with tests
 
 ## Handoff
-- Current position: phase-0002 done
-- Next role: planner
-- Next action: review phase-0002 and continue
+- Current position: phase-0003 delegated
+- Next role: executor
+- Next action: execute phase-0003
 - Last verified evidence: phase-0002 Verify block exit 0 (95 unit tests, debug and release builds)
 - Blockers: none
 
@@ -56,3 +57,7 @@
 - executor escalated phase-0002 again: sub-tasks 1 and 2 done; WorkManager and OkHttp release notes change background work and TLS
 - planner accepted the WorkManager and OkHttp behaviour changes; to be named in the pull request and to the user
 - executor finished phase-0002: Verify exit 0, no source changes needed
+- planner verified phase-0002: diff read (version numbers and compileSdk only), release APKs keep the same package, permissions, and SDK versions; the component differences are WorkManager dropping its pre-API-23 alarm scheduler, androidx.window's optional libraries, and OkHttp's startup initializer
+- planner measured the APKs: about 5.6 MB more code in each app, from the newer Compose libraries (the apps ship unshrunk); to be named to the user
+- planner added phase-0005: certificate pinning had no test for a real TLS connection
+- delegated phase-0003
