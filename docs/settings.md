@@ -166,7 +166,9 @@ it. Android asks you to allow installs from this app first.
   and notifies you.
 - It never installs a new major version, such as 2.0.0, by itself.
 - If the backup or the install fails, nothing changes and you get a notification.
-- The download is up to about 60 MB, and also uses mobile data.
+- **Only on Wi-Fi** (on by default) makes it wait for Wi-Fi, or another network that Android doesn't
+  treat as metered. Turn it off to also use mobile data: a download is up to about 60 MB.
+  **Check for updates** works on any network.
 
 The server comes back after an update made in the app if it was running before, even with **Start on
 boot** off. The app only contacts GitHub when you check, or when auto-update is on.

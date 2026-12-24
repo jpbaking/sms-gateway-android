@@ -144,6 +144,13 @@ class AppUpdater(
         syncSchedule(updated)
     }
 
+    fun setWifiOnly(wifiOnly: Boolean) {
+        prefs.setWifiOnly(wifiOnly)
+        val updated = prefs.loadConfig()
+        _config.value = updated
+        syncSchedule(updated)
+    }
+
     fun checkForUpdates() {
         if (_state.value is UpdateState.Downloading) return
         activeJob?.cancel()
@@ -323,6 +330,7 @@ class AppUpdater(
             UpdateCheckWorker.schedule(
                 context = appContext,
                 frequency = cfg.frequency,
+                wifiOnly = cfg.wifiOnly,
                 apkAssetPrefix = apkAssetPrefix,
                 owner = owner,
                 repo = repo,

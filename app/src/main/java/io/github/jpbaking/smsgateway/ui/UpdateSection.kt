@@ -285,6 +285,13 @@ internal fun UpdateSection(app: GatewayApp) {
                     )
                 }
             }
+            SwitchRow(
+                label = "Only on Wi-Fi",
+                checked = config.wifiOnly,
+                onCheckedChange = app.updater::setWifiOnly,
+                detail = "Auto-update waits for Wi-Fi that isn't set as metered. Turn off to also use mobile data " +
+                    "(up to about 60 MB per update).",
+            )
             if (!canInstall) {
                 Text(
                     "In-app install permission is off, so updates will default to opening the release page.",

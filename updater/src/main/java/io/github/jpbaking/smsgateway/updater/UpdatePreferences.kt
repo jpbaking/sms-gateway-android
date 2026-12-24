@@ -22,6 +22,8 @@ enum class UpdateFrequency(val label: String, val intervalDays: Long) {
 data class UpdateConfig(
     val autoUpdateEnabled: Boolean = false,
     val frequency: UpdateFrequency = UpdateFrequency.WEEKLY,
+    /** Background checks and downloads wait for Wi-Fi or another unmetered network. */
+    val wifiOnly: Boolean = true,
     val lastCheckedAtMs: Long = 0L,
 )
 
@@ -44,6 +46,7 @@ class UpdatePreferences(context: Context) {
     fun loadConfig(): UpdateConfig = UpdateConfig(
         autoUpdateEnabled = prefs.getBoolean(KEY_AUTO_ENABLED, false),
         frequency = UpdateFrequency.fromName(prefs.getString(KEY_FREQUENCY, null)),
+        wifiOnly = prefs.getBoolean(KEY_WIFI_ONLY, true),
         lastCheckedAtMs = prefs.getLong(KEY_LAST_CHECKED, 0L),
     )
 
@@ -53,6 +56,10 @@ class UpdatePreferences(context: Context) {
 
     fun setFrequency(frequency: UpdateFrequency) {
         prefs.edit().putString(KEY_FREQUENCY, frequency.name).apply()
+    }
+
+    fun setWifiOnly(wifiOnly: Boolean) {
+        prefs.edit().putBoolean(KEY_WIFI_ONLY, wifiOnly).apply()
     }
 
     fun setLastCheckedAtMs(timestampMs: Long) {
@@ -78,6 +85,7 @@ class UpdatePreferences(context: Context) {
         private const val PREFS_NAME = "app_updater"
         private const val KEY_AUTO_ENABLED = "auto_update_enabled"
         private const val KEY_FREQUENCY = "update_frequency"
+        private const val KEY_WIFI_ONLY = "update_wifi_only"
         private const val KEY_LAST_CHECKED = "last_checked_at_ms"
         private const val KEY_PENDING_UPDATE = "pending_update_json"
     }

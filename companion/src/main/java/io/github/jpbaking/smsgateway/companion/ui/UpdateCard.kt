@@ -320,6 +320,18 @@ internal fun UpdateCard(app: CompanionApp) {
                         )
                     }
                 }
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Only on Wi-Fi", style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            "Auto-update waits for Wi-Fi that isn't set as metered. Turn off to also use mobile data.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Switch(checked = config.wifiOnly, onCheckedChange = app.updater::setWifiOnly)
+                }
                 if (!canInstall) {
                     Text(
                         "In-app install permission is off, so updates will default to opening the release page.",

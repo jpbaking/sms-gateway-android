@@ -244,6 +244,7 @@ class UpdateCheckWorker(
         fun schedule(
             context: Context,
             frequency: UpdateFrequency,
+            wifiOnly: Boolean,
             apkAssetPrefix: String,
             owner: String,
             repo: String,
@@ -257,7 +258,7 @@ class UpdateCheckWorker(
                 .build()
 
             val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
                 .build()
 
             val request = PeriodicWorkRequestBuilder<UpdateCheckWorker>(
