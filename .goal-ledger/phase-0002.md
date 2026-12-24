@@ -1,6 +1,6 @@
 # phase-0002 — Update the libraries
 
-- Status: todo
+- Status: ongoing
 - Owner: executor
 - Depends on: phase-0001
 - Goal: Every library is at its current stable version.
