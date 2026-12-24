@@ -25,16 +25,16 @@
 
 ## Phases
 - [done] phase-0001 — Move to Gradle 9.9, Android Gradle plugin 9.5, and Kotlin 2.5
-- [ongoing] phase-0002 — Update the libraries
+- [needs-human — reason: release notes change background work and TLS, please accept or reject both: (1) WorkManager 2.11.1 treats a CONNECTED constraint as unmet while Android 15+ blocks the app's network, so WebhookWorker.kt:131 jobs wait instead of running and failing; (2) OkHttp 5.5.1 rejects certificate chains containing 8 blocklisted eMudhra intermediates even after the app's own trust check in Tls.kt:43-50, and 5.x prefers its own cipher order. May phase-0002 keep work 2.12.0 and go on to okhttp 5.5.1?] phase-0002 — Update the libraries
 - [todo] phase-0003 — Build on Java 25 LTS
 - [todo] phase-0004 — Update the website build to Node.js 26 LTS
 
 ## Handoff
-- Current position: phase-0002 executing
-- Next role: executor
-- Next action: finish phase-0002
+- Current position: phase-0002 blocked before sub-task 3
+- Next role: planner
+- Next action: resolve phase-0002 blocker
 - Last verified evidence: phase-0001 Verify block exit 0 (95 unit tests, debug and release builds)
-- Blockers: none
+- Blockers: release notes change background work and TLS, please accept or reject both: (1) WorkManager 2.11.1 treats a CONNECTED constraint as unmet while Android 15+ blocks the app's network, so WebhookWorker.kt:131 jobs wait instead of running and failing; (2) OkHttp 5.5.1 rejects certificate chains containing 8 blocklisted eMudhra intermediates even after the app's own trust check in Tls.kt:43-50, and 5.x prefers its own cipher order. May phase-0002 keep work 2.12.0 and go on to okhttp 5.5.1?
 
 ## Review
 - Reviewed by: none
@@ -53,3 +53,4 @@
 - planner verified phase-0001: diff read, release APKs compared with the baseline, wrapper jar checksum matches gradle.org; delegated phase-0002. app/schemas stays untracked, as on main
 - executor escalated phase-0002: Compose 1.13.1 needs compileSdk 37.1 or later
 - planner answered the phase-0002 escalation: compileSdk 37.1
+- executor escalated phase-0002 again: sub-tasks 1 and 2 done; WorkManager and OkHttp release notes change background work and TLS

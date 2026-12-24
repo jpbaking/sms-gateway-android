@@ -15,7 +15,7 @@ val docsRef: String = System.getenv("VERSION_NAME")?.let { "v" + it.removePrefix
 
 android {
     namespace = "io.github.jpbaking.smsgateway"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
         applicationId = "io.github.jpbaking.smsgateway"

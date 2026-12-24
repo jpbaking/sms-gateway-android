@@ -8,13 +8,13 @@ lifecycle = "2.11.1"
 composeBom = "2026.12.00"
 room = "2.8.5"
 work = "2.12.0"
-ktor = "3.3.1"
-coroutines = "1.10.2"
-serialization = "1.9.0"
+ktor = "3.6.3"
+coroutines = "1.11.0"
+serialization = "1.13.0"
 desugar = "2.1.5"
 junit = "4.13.2"
 okhttp = "4.12.0"
-robolectric = "4.16.1"
+robolectric = "4.18.1"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
