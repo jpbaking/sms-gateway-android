@@ -30,9 +30,9 @@
 - [todo] phase-0004 — Update the website build to Node.js 26 LTS
 
 ## Handoff
-- Current position: phase-0001 done
-- Next role: planner
-- Next action: review phase-0001 and continue
+- Current position: phase-0002 delegated
+- Next role: executor
+- Next action: execute phase-0002
 - Last verified evidence: phase-0001 Verify block exit 0 (95 unit tests, debug and release builds)
 - Blockers: none
 
@@ -50,3 +50,4 @@
 - this ledger lives in a git worktree of the repo, because the main checkout holds the user's work in progress on feat/self-update
 - planner recorded the baseline APKs (package, permissions, SDK versions, components) and delegated phase-0001
 - executor finished phase-0001: Verify exit 0, no source changes needed
+- planner verified phase-0001: diff read, release APKs compared with the baseline, wrapper jar checksum matches gradle.org; delegated phase-0002. app/schemas stays untracked, as on main
