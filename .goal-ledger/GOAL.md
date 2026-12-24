@@ -6,7 +6,7 @@
 - Done when: the Full verification command exits 0, and the release APKs' package, permissions, SDK versions, and exported components match those built from the baseline commit.
 - Goal status: executing
 - Goal status meaning: drafting | approved | executing | blocked-on-human | in-review | awaiting-acceptance | completed | abandoned
-- Last completed phase: phase-0003
+- Last completed phase: phase-0004
 
 ## Execution
 - Execution mode: delegated
@@ -27,14 +27,14 @@
 - [done] phase-0001 — Move to Gradle 9.9, Android Gradle plugin 9.5, and Kotlin 2.5
 - [done] phase-0002 — Update the libraries
 - [done] phase-0003 — Build on Java 25 LTS
-- [ongoing] phase-0004 — Update the website build to Node.js 26 LTS
+- [done] phase-0004 — Update the website build to Node.js 26 LTS
 - [todo] phase-0005 — Cover the companion's certificate pinning with tests
 
 ## Handoff
-- Current position: phase-0004 executing
-- Next role: executor
-- Next action: finish phase-0004
-- Last verified evidence: phase-0002 Verify block exit 0 (95 unit tests, debug and release builds)
+- Current position: phase-0004 done
+- Next role: planner
+- Next action: review phase-0004 and continue
+- Last verified evidence: phase-0004 Verify block exit 0 (site build, npm audit, actionlint)
 - Blockers: none
 
 ## Review
@@ -63,3 +63,4 @@
 - delegated phase-0003
 - executor escalated phase-0003: builds and tests pass on Java 25, actionlint fails on an error already in the baseline
 - planner closed phase-0003 after fixing a lint finding the baseline already had; delegated phase-0004
+- executor finished phase-0004: Verify exit 0; heading ids, links and text unchanged, only code highlighting differs
