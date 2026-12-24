@@ -50,6 +50,7 @@ import io.github.jpbaking.smsgateway.companion.api.GatewayConfig
 import io.github.jpbaking.smsgateway.companion.api.GatewayUrl
 import io.github.jpbaking.smsgateway.companion.api.Tls
 import io.github.jpbaking.smsgateway.companion.api.isCertificateProblem
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 private data class CertOffer(val fingerprint: String, val subject: String, val expires: String)
@@ -64,12 +65,15 @@ fun SettingsScreen(app: CompanionApp, back: () -> Unit) {
     var accessClientId by rememberSaveable { mutableStateOf(saved?.accessClientId.orEmpty()) }
     var accessClientSecret by rememberSaveable { mutableStateOf(saved?.accessClientSecret.orEmpty()) }
 
-    LaunchedEffect(saved) {
-        url = saved?.baseUrl.orEmpty()
-        apiKey = saved?.apiKey.orEmpty()
-        pin = saved?.pinnedSha256.orEmpty()
-        accessClientId = saved?.accessClientId.orEmpty()
-        accessClientSecret = saved?.accessClientSecret.orEmpty()
+    // Shows restored settings. Skips the current value, so typed text survives a rotation.
+    LaunchedEffect(Unit) {
+        app.settings.config.drop(1).collect { restored ->
+            url = restored?.baseUrl.orEmpty()
+            apiKey = restored?.apiKey.orEmpty()
+            pin = restored?.pinnedSha256.orEmpty()
+            accessClientId = restored?.accessClientId.orEmpty()
+            accessClientSecret = restored?.accessClientSecret.orEmpty()
+        }
     }
     var showKey by rememberSaveable { mutableStateOf(false) }
     var showAccessSecret by rememberSaveable { mutableStateOf(false) }

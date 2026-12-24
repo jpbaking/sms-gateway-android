@@ -1,6 +1,9 @@
 package io.github.jpbaking.smsgateway.data
 
+import io.github.jpbaking.smsgateway.backup.BackupException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class GatewayBackupCodecTest {
@@ -53,5 +56,41 @@ class GatewayBackupCodecTest {
 
         val decoded = GatewayBackupCodec.decode(GatewayBackupCodec.encode(original))
         assertEquals(original, decoded)
+    }
+
+    private fun message(status: MessageStatus, error: String? = null) = MessageSnapshot(
+        id = "m", direction = Direction.OUT.name, phoneNumber = "+15551234567", body = "Hi",
+        subscriptionId = 1, simSlot = 0, status = status.name, error = error, createdAt = 1L, updatedAt = 1L,
+    )
+
+    @Test
+    fun aMessageStillBeingSentIsNotSentAgainAfterARestore() {
+        for (status in listOf(MessageStatus.QUEUED, MessageStatus.SENDING)) {
+            val restored = message(status).toEntity()
+            assertEquals(MessageStatus.FAILED, restored.status)
+            assertEquals(UNFINISHED_ERROR, restored.error)
+        }
+    }
+
+    @Test
+    fun aFinishedMessageKeepsItsStatusAndError() {
+        assertEquals(MessageStatus.DELIVERED, message(MessageStatus.DELIVERED).toEntity().status)
+        assertNull(message(MessageStatus.DELIVERED).toEntity().error)
+        assertEquals("No service", message(MessageStatus.FAILED, "No service").toEntity().error)
+    }
+
+    @Test
+    fun refusesPortsTheServerCouldNotUse() {
+        val good = GatewaySettingsSnapshot()
+        GatewayBackupCodec.validate(good)
+        // Only matters with HTTPS on, and then the settings screen refuses it too.
+        GatewayBackupCodec.validate(good.copy(port = 8443, httpsPort = 8443))
+        for (bad in listOf(
+            good.copy(port = 80),
+            good.copy(httpsPort = 70_000),
+            good.copy(httpsEnabled = true, port = 8443, httpsPort = 8443),
+        )) {
+            assertThrows(BackupException::class.java) { GatewayBackupCodec.validate(bad) }
+        }
     }
 }

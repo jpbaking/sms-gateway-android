@@ -116,6 +116,8 @@ class GatewayService : Service() {
 
     override fun onDestroy() {
         val app = application as GatewayApp
+        // Not reached when an update kills the app, so this only forgets it after a normal stop.
+        if (app.settings.restartAfterUpdate) app.settings.restartAfterUpdate = false
         app.tunnel.setServerRunning(false)
         app.cellular.stop()
         tls?.stop()

@@ -41,7 +41,10 @@ class UpdateCheckWorker(
         val prefs = UpdatePreferences(applicationContext)
         if (!prefs.loadConfig().autoUpdateEnabled) return Result.success()
 
-        val currentVersion = inputData.getString(KEY_CURRENT_VERSION) ?: return Result.success()
+        // The installed version, not one saved when the check was scheduled: that is out of date
+        // right after an update.
+        val currentVersion = applicationContext.packageManager
+            .getPackageInfo(applicationContext.packageName, 0).versionName ?: return Result.success()
         val apkPrefix = inputData.getString(KEY_APK_PREFIX) ?: return Result.success()
         val owner = inputData.getString(KEY_OWNER) ?: AppUpdater.DEFAULT_REPO_OWNER
         val repo = inputData.getString(KEY_REPO) ?: AppUpdater.DEFAULT_REPO_NAME
@@ -135,7 +138,10 @@ class UpdateCheckWorker(
 
         // On Android 12+ with install permission granted, run a pre-update backup first and then
         // commit an unattended self-update session. If backup fails, abort the auto-update!
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+        // Don't retry one that Android refused: every try makes a backup, which pushes out older ones.
+        val refusedBefore = existing?.release?.tagName == release.tagName && existing.autoInstallFailed
+        if (!refusedBefore &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             ApkInstaller.canRequestPackageInstalls(applicationContext)
         ) {
             val backupHost = applicationContext as? BackupHost
@@ -152,6 +158,7 @@ class UpdateCheckWorker(
                     return Result.success()
                 }
             }
+            backupHost?.beforeSelfUpdate()
             val committed = ApkInstaller.commitInstallSession(
                 context = applicationContext,
                 apkFile = apkFile,
@@ -229,7 +236,6 @@ class UpdateCheckWorker(
         internal const val CHANNEL_ID = "app_updates"
         private const val NOTIFICATION_ID = 41001
 
-        private const val KEY_CURRENT_VERSION = "current_version"
         private const val KEY_APK_PREFIX = "apk_prefix"
         private const val KEY_OWNER = "owner"
         private const val KEY_REPO = "repo"
@@ -238,14 +244,12 @@ class UpdateCheckWorker(
         fun schedule(
             context: Context,
             frequency: UpdateFrequency,
-            currentVersion: String,
             apkAssetPrefix: String,
             owner: String,
             repo: String,
             appName: String,
         ) {
             val data = Data.Builder()
-                .putString(KEY_CURRENT_VERSION, currentVersion)
                 .putString(KEY_APK_PREFIX, apkAssetPrefix)
                 .putString(KEY_OWNER, owner)
                 .putString(KEY_REPO, repo)

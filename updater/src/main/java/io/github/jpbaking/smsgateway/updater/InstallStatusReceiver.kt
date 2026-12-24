@@ -54,7 +54,12 @@ class InstallStatusReceiver : BroadcastReceiver() {
                     if (interactive) {
                         runCatching { context.startActivity(confirmIntent) }
                     } else {
-                        postConfirmNotification(context, appName, releaseTag, confirmIntent)
+                        postNotification(
+                            context,
+                            title = "${listOf(appName, releaseTag).filter { it.isNotBlank() }.joinToString(" ")} ready",
+                            text = "Tap to confirm installation.",
+                            tapIntent = confirmIntent,
+                        )
                     }
                 }
             }
@@ -82,16 +87,23 @@ class InstallStatusReceiver : BroadcastReceiver() {
                     else -> message?.takeIf { it.isNotBlank() } ?: "Installation failed (status $status)."
                 }
                 _outcomes.tryEmit(InstallOutcome.Failed(detail))
+                if (!interactive) {
+                    val prefs = UpdatePreferences(context)
+                    prefs.loadPendingUpdate()?.let { prefs.savePendingUpdate(it.copy(autoInstallFailed = true)) }
+                    context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
+                        postNotification(
+                            context,
+                            title = "$appName was not updated".trim(),
+                            text = detail,
+                            tapIntent = it,
+                        )
+                    }
+                }
             }
         }
     }
 
-    private fun postConfirmNotification(
-        context: Context,
-        appName: String,
-        releaseTag: String,
-        confirmIntent: Intent,
-    ) {
+    private fun postNotification(context: Context, title: String, text: String, tapIntent: Intent) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
@@ -109,14 +121,14 @@ class InstallStatusReceiver : BroadcastReceiver() {
         val pendingIntent = PendingIntent.getActivity(
             context,
             NOTIFICATION_ID,
-            confirmIntent,
+            tapIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val label = if (releaseTag.isNotBlank()) "$appName $releaseTag ready" else "$appName update ready"
         val notification = NotificationCompat.Builder(context, UpdateCheckWorker.CHANNEL_ID)
             .setSmallIcon(context.applicationInfo.icon)
-            .setContentTitle(label)
-            .setContentText("Tap to confirm installation.")
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
             .build()

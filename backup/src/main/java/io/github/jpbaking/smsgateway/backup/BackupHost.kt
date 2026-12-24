@@ -36,6 +36,9 @@ interface BackupHost {
 
     /** Replaces all app data with [archive] (stopping/restarting live services if needed). */
     suspend fun importBackupPayload(archive: ParsedBackupArchive)
+
+    /** Called just before the app installs its own update, which kills the running process. */
+    fun beforeSelfUpdate() {}
 }
 
 sealed interface BackupUiState {
@@ -173,7 +176,9 @@ class BackupManager(
     }
 
     private fun syncSchedule(cfg: BackupConfig) {
-        if (cfg.scheduledEnabled && BackupStore.hasWritableFolder(appContext, cfg.treeUri)) {
+        // Doesn't look at the folder: storage may not be mounted yet when the app starts, and that
+        // must not switch the schedule off. The worker records an error if it can't write.
+        if (cfg.scheduledEnabled) {
             ScheduledBackupWorker.schedule(appContext, cfg.frequency)
         } else {
             ScheduledBackupWorker.cancel(appContext)

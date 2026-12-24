@@ -37,7 +37,7 @@ class UpdateException(message: String, cause: Throwable? = null) : IOException(m
 
 /**
  * Talks to the GitHub Releases API to find the latest published (non-draft, non-prerelease) release
- * and downloads its APK with optional SHA-256 verification against `SHA256SUMS.txt`.
+ * and downloads its APK, verified against the SHA-256 in `SHA256SUMS.txt`.
  */
 class GitHubReleaseClient(
     private val userAgent: String,
@@ -91,10 +91,11 @@ class GitHubReleaseClient(
         val expectedSha256 = dto.assets
             .firstOrNull { it.name.equals(SHA256SUMS_NAME, ignoreCase = true) }
             ?.let { checksumAsset ->
-                runCatching {
-                    val (sumCode, sumBody, _) = getText(checksumAsset.downloadUrl, githubApi = false)
-                    if (sumCode in 200..299) parseSha256Sums(sumBody)[apkAsset.name] else null
-                }.getOrNull()
+                val (sumCode, sumBody, _) = getText(checksumAsset.downloadUrl, githubApi = false)
+                if (sumCode !in 200..299) {
+                    throw UpdateException("Could not read the release's checksums (HTTP $sumCode).")
+                }
+                parseSha256Sums(sumBody)[apkAsset.name]
             }
 
         LatestReleaseResult.Found(
@@ -112,8 +113,8 @@ class GitHubReleaseClient(
     }
 
     /**
-     * Downloads [url] to [destination], reporting progress via [onProgress] and verifying
-     * SHA-256 if [expectedSha256] is provided. Returns true if SHA-256 was verified.
+     * Downloads [url] to [destination], reporting progress via [onProgress], and verifies its
+     * SHA-256. Refuses to download without an [expectedSha256] to compare with. Returns true.
      */
     suspend fun downloadApk(
         url: String,
@@ -122,6 +123,9 @@ class GitHubReleaseClient(
         fallbackTotalBytes: Long = -1L,
         onProgress: (bytesDownloaded: Long, totalBytes: Long) -> Unit,
     ): Boolean = withContext(Dispatchers.IO) {
+        if (expectedSha256 == null) {
+            throw UpdateException("This release has no SHA-256 checksum for the APK. Open the release page instead.")
+        }
         destination.parentFile?.mkdirs()
         val tempFile = File(destination.parentFile, "${destination.name}.tmp")
         tempFile.delete()
@@ -159,7 +163,7 @@ class GitHubReleaseClient(
             }
 
             val actualSha256 = digest.digest().toHex()
-            if (expectedSha256 != null && !actualSha256.equals(expectedSha256, ignoreCase = true)) {
+            if (!actualSha256.equals(expectedSha256, ignoreCase = true)) {
                 tempFile.delete()
                 throw UpdateException("Downloaded APK failed SHA-256 checksum verification.")
             }
@@ -169,7 +173,7 @@ class GitHubReleaseClient(
                 tempFile.copyTo(destination, overwrite = true)
                 tempFile.delete()
             }
-            expectedSha256 != null
+            true
         } catch (e: CancellationException) {
             tempFile.delete()
             throw e

@@ -15,6 +15,8 @@ import io.github.jpbaking.smsgateway.maintenance.CleanupWorker
 import io.github.jpbaking.smsgateway.net.CellularAddresses
 import io.github.jpbaking.smsgateway.service.Notifier
 import io.github.jpbaking.smsgateway.server.EventStream
+import io.github.jpbaking.smsgateway.service.GatewayService
+import io.github.jpbaking.smsgateway.service.ServerState
 import io.github.jpbaking.smsgateway.sms.SimRepository
 import io.github.jpbaking.smsgateway.sms.SmsSender
 import io.github.jpbaking.smsgateway.tunnel.CloudflaredTunnel
@@ -108,6 +110,10 @@ class GatewayApp : Application(), BackupHost {
 
     override suspend fun importBackupPayload(archive: ParsedBackupArchive) =
         GatewayBackupCodec.restore(this, archive)
+
+    override fun beforeSelfUpdate() {
+        settings.restartAfterUpdate = GatewayService.state.value is ServerState.Running
+    }
 
     companion object {
         lateinit var instance: GatewayApp

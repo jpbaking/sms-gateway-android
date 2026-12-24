@@ -7,6 +7,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -90,7 +91,8 @@ class AppUpdater(
                         }
                     }
                     is InstallOutcome.Failed -> {
-                        if (_state.value is UpdateState.Installing) {
+                        // Back to ReadyToInstall while Android asks the user to confirm.
+                        if (_state.value is UpdateState.Installing || (ready != null && _state.value == ready)) {
                             _state.value = UpdateState.Error(outcome.message, ready?.release)
                         }
                     }
@@ -199,10 +201,12 @@ class AppUpdater(
 
     fun download(release: ReleaseInfo) {
         if (_state.value is UpdateState.Downloading) return
-        activeJob?.cancel()
+        val previous = activeJob
         val isMajor = SemVer.isMajorUpgrade(release.versionName, currentVersion)
         _state.value = UpdateState.Downloading(release, 0L, release.assetSizeBytes, isMajor)
         activeJob = scope.launch {
+            // A cancelled download may still be deleting its files, which have the same names.
+            previous?.cancelAndJoin()
             try {
                 ApkInstaller.clearCache(appContext)
                 val dest = File(ApkInstaller.updatesDir(appContext), release.assetName)
@@ -229,9 +233,7 @@ class AppUpdater(
                 )
                 _state.value = UpdateState.ReadyToInstall(release, dest, verified, isMajor)
             } catch (e: CancellationException) {
-                ApkInstaller.clearCache(appContext)
-                _state.value = UpdateState.UpdateAvailable(release, currentVersion, isMajor)
-                throw e
+                throw e // cancelDownload() has already updated the state.
             } catch (e: Exception) {
                 _state.value = UpdateState.Error(e.message ?: "Download failed.", release)
             }
@@ -277,9 +279,10 @@ class AppUpdater(
             return InstallLaunchResult.NeedsBackupFolder
         }
         lastReady = ready
+        // Before the coroutine starts, so that a second tap finds nothing left to install.
+        _state.value = UpdateState.BackingUpBeforeInstall(ready.release)
         scope.launch {
             if (backupHost != null) {
-                _state.value = UpdateState.BackingUpBeforeInstall(ready.release)
                 val backupResult = backupHost.backupManager.runBackupNow(reason = "preupdate")
                 if (backupResult.isFailure) {
                     val reason = backupResult.exceptionOrNull()?.message ?: "Backup failed."
@@ -288,6 +291,7 @@ class AppUpdater(
                 }
             }
             _state.value = UpdateState.Installing(ready.release)
+            backupHost?.beforeSelfUpdate()
             val result = ApkInstaller.commitInstallSession(
                 context = context,
                 apkFile = ready.apkFile,
@@ -311,7 +315,6 @@ class AppUpdater(
             UpdateCheckWorker.schedule(
                 context = appContext,
                 frequency = cfg.frequency,
-                currentVersion = currentVersion,
                 apkAssetPrefix = apkAssetPrefix,
                 owner = owner,
                 repo = repo,

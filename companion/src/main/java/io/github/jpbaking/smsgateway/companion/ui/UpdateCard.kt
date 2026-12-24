@@ -1,6 +1,8 @@
 package io.github.jpbaking.smsgateway.companion.ui
 
+import android.Manifest
 import android.content.Context
+import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -86,6 +88,16 @@ internal fun UpdateCard(app: CompanionApp) {
         }
     }
 
+    // Android 13+ asks before an app may notify. Updates work without it, only silently.
+    val askToNotify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+
+    fun enableAutoUpdate() {
+        app.updater.setAutoUpdateEnabled(true)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            askToNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
     val backupFolderPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocumentTree(),
     ) { uri ->
@@ -98,7 +110,7 @@ internal fun UpdateCard(app: CompanionApp) {
                     "install" -> (app.updater.state.value as? UpdateState.ReadyToInstall)?.let {
                         triggerInstall(context, it.release)
                     }
-                    "auto_update" -> app.updater.setAutoUpdateEnabled(true)
+                    "auto_update" -> enableAutoUpdate()
                 }
             }
             .onFailure { installError = it.message ?: "Could not use selected backup folder." }
@@ -289,8 +301,10 @@ internal fun UpdateCard(app: CompanionApp) {
                     onCheckedChange = { enable ->
                         if (enable && !app.backupManager.hasWritableFolder()) {
                             folderDialogFor = "auto_update"
+                        } else if (enable) {
+                            enableAutoUpdate()
                         } else {
-                            app.updater.setAutoUpdateEnabled(enable)
+                            app.updater.setAutoUpdateEnabled(false)
                         }
                     },
                 )

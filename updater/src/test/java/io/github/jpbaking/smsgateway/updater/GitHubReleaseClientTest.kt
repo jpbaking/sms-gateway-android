@@ -6,6 +6,7 @@ import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -186,6 +187,32 @@ class GitHubReleaseClientTest {
         assertTrue(failed)
         assertFalse(dest.exists())
         assertFalse(File(tempFolder.root, "bad.apk.tmp").exists())
+    }
+
+    @Test
+    fun refusesToDownloadWithoutAChecksum() {
+        val dest = File(tempFolder.root, "unchecked.apk")
+        assertThrows(UpdateException::class.java) {
+            runBlocking { client.downloadApk("${server.url("/unchecked.apk")}", dest, expectedSha256 = null) { _, _ -> } }
+        }
+        assertEquals(0, server.requestCount)
+        assertFalse(dest.exists())
+    }
+
+    @Test
+    fun aChecksumFileThatCannotBeReadIsAnError() {
+        val base = server.url("").toString().trimEnd('/')
+        server.enqueue(
+            MockResponse().setBody(
+                """{"tag_name":"v1.2.0","assets":[
+                  {"name":"sms-gateway-v1.2.0.apk","browser_download_url":"$base/a.apk"},
+                  {"name":"SHA256SUMS.txt","browser_download_url":"$base/sums"}]}""",
+            ),
+        )
+        server.enqueue(MockResponse().setResponseCode(503))
+        assertThrows(UpdateException::class.java) {
+            runBlocking { client.fetchLatestRelease("o", "r", AppUpdater.GATEWAY_APK_PREFIX) }
+        }
     }
 
     private fun sha256(bytes: ByteArray): String =

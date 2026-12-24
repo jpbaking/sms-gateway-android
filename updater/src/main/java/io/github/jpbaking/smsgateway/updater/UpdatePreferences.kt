@@ -32,6 +32,8 @@ data class PendingUpdate(
     val isMajorUpgrade: Boolean,
     val downloadedFilePath: String? = null,
     val verifiedSha256: Boolean = false,
+    /** Android refused to install it unattended, so the background check doesn't try again. */
+    val autoInstallFailed: Boolean = false,
 )
 
 /** SharedPreferences storage for opt-in auto-update settings and persisted background check state. */
