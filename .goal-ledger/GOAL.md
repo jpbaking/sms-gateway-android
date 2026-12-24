@@ -25,16 +25,16 @@
 
 ## Phases
 - [done] phase-0001 — Move to Gradle 9.9, Android Gradle plugin 9.5, and Kotlin 2.5
-- [ongoing] phase-0002 — Update the libraries
+- [needs-human — reason: composeBom 2026.12.00 (Compose 1.13.1) requires compileSdk 37.1 or later, but both apps compile against 37.0 and only platforms;android-37.0 is installed. Which should be used: compileSdk 37.1 or 37.2 (and may the executor install that SDK platform), or an older composeBom?] phase-0002 — Update the libraries
 - [todo] phase-0003 — Build on Java 25 LTS
 - [todo] phase-0004 — Update the website build to Node.js 26 LTS
 
 ## Handoff
-- Current position: phase-0002 executing
-- Next role: executor
-- Next action: finish phase-0002
+- Current position: phase-0002 blocked in sub-task 1
+- Next role: planner
+- Next action: resolve phase-0002 blocker
 - Last verified evidence: phase-0001 Verify block exit 0 (95 unit tests, debug and release builds)
-- Blockers: none
+- Blockers: composeBom 2026.12.00 (Compose 1.13.1) requires compileSdk 37.1 or later, but both apps compile against 37.0 and only platforms;android-37.0 is installed. Which should be used: compileSdk 37.1 or 37.2 (and may the executor install that SDK platform), or an older composeBom?
 
 ## Review
 - Reviewed by: none
@@ -51,3 +51,4 @@
 - planner recorded the baseline APKs (package, permissions, SDK versions, components) and delegated phase-0001
 - executor finished phase-0001: Verify exit 0, no source changes needed
 - planner verified phase-0001: diff read, release APKs compared with the baseline, wrapper jar checksum matches gradle.org; delegated phase-0002. app/schemas stays untracked, as on main
+- executor escalated phase-0002: Compose 1.13.1 needs compileSdk 37.1 or later
