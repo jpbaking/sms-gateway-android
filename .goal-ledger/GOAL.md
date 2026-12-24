@@ -6,7 +6,7 @@
 - Done when: the Full verification command exits 0, and the release APKs' package, permissions, SDK versions, and exported components match those built from the baseline commit.
 - Goal status: executing
 - Goal status meaning: drafting | approved | executing | blocked-on-human | in-review | awaiting-acceptance | completed | abandoned
-- Last completed phase: phase-0001
+- Last completed phase: phase-0002
 
 ## Execution
 - Execution mode: delegated
@@ -25,15 +25,15 @@
 
 ## Phases
 - [done] phase-0001 — Move to Gradle 9.9, Android Gradle plugin 9.5, and Kotlin 2.5
-- [ongoing] phase-0002 — Update the libraries
+- [done] phase-0002 — Update the libraries
 - [todo] phase-0003 — Build on Java 25 LTS
 - [todo] phase-0004 — Update the website build to Node.js 26 LTS
 
 ## Handoff
-- Current position: phase-0002 executing
-- Next role: executor
-- Next action: finish phase-0002
-- Last verified evidence: phase-0001 Verify block exit 0 (95 unit tests, debug and release builds)
+- Current position: phase-0002 done
+- Next role: planner
+- Next action: review phase-0002 and continue
+- Last verified evidence: phase-0002 Verify block exit 0 (95 unit tests, debug and release builds)
 - Blockers: none
 
 ## Review
@@ -55,3 +55,4 @@
 - planner answered the phase-0002 escalation: compileSdk 37.1
 - executor escalated phase-0002 again: sub-tasks 1 and 2 done; WorkManager and OkHttp release notes change background work and TLS
 - planner accepted the WorkManager and OkHttp behaviour changes; to be named in the pull request and to the user
+- executor finished phase-0002: Verify exit 0, no source changes needed

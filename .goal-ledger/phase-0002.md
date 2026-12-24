@@ -1,6 +1,6 @@
 # phase-0002 — Update the libraries
 
-- Status: ongoing
+- Status: done
 - Owner: executor
 - Depends on: phase-0001
 - Goal: Every library is at its current stable version.
@@ -28,8 +28,8 @@ fallback). Leave isCertificateProblem as it is. The certificate pinning in Tls.k
 ## Sub-tasks
 1. [done] In gradle/libs.versions.toml set coreKtx 1.20.0, documentfile 1.1.0 (only if that entry exists), activityCompose 1.13.1, lifecycle 2.11.1, composeBom 2026.12.00, room 2.8.5, work 2.12.0 — done when: `./gradlew assembleDebug testDebugUnitTest` exits 0
 2. [done] Set ktor 3.6.3, coroutines 1.11.0, serialization 1.13.0, robolectric 4.18.1 (desugar 2.1.5 and junit 4.13.2 are already current) — done when: `./gradlew assembleDebug testDebugUnitTest` exits 0
-3. [ongoing] Set okhttp 5.5.1 and fix the companion's compile errors, keeping the same timeouts, pinning, and event-stream behaviour — done when: `./gradlew :companion:testDebugUnitTest` exits 0
-4. [todo] Read the release notes for the versions skipped in WorkManager (2.10 to 2.12), lifecycle (2.9 to 2.11), Ktor server CIO (3.3 to 3.6), and OkHttp (4.12 to 5.5), and record in `## Evidence` each behaviour change that touches code in this repo, with the file it touches — done when: Evidence has at least one line per library
+3. [done] Set okhttp 5.5.1 and fix the companion's compile errors, keeping the same timeouts, pinning, and event-stream behaviour — done when: `./gradlew :companion:testDebugUnitTest` exits 0
+4. [done] Read the release notes for the versions skipped in WorkManager (2.10 to 2.12), lifecycle (2.9 to 2.11), Ktor server CIO (3.3 to 3.6), and OkHttp (4.12 to 5.5), and record in `## Evidence` each behaviour change that touches code in this repo, with the file it touches — done when: Evidence has at least one line per library
 
 ## Verify
 ```sh
@@ -49,6 +49,8 @@ export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools JAVA_HOME=$HOME
 - sub-task 2: ktor, coroutines, serialization and robolectric set; no source changes needed; done
 - sub-task 4 was read before sub-task 3, while a build ran; two notes met "Escalate when", so stopped before applying okhttp 5.5.1 (sub-task 3 not started)
 - planner: accepted both escalated library changes and returned the phase to todo for sub-tasks 3 and 4
+- sub-task 3: okhttp set to 5.5.1; it compiled without source changes, so timeouts, Tls.kt and the event-stream code are untouched
+- sub-task 4: the release-note evidence recorded before the second escalation covers all four libraries; both escalated notes were accepted by the planner
 
 ## Evidence
 - (append-only: command → observed result)
@@ -70,3 +72,8 @@ export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools JAVA_HOME=$HOME
 - OkHttp 5.5.0: the default hostname verifier rejects hosts that fail IP canonicalization → companion/src/main/java/io/github/jpbaking/smsgateway/companion/api/Tls.kt:43 (unpinned case uses the default verifier); a URL OkHttp has parsed should already have a canonical host
 - OkHttp 5.0: fast fallback (IPv4 and IPv6 raced at TCP level) is on by default, `fastFallback(false)` restores 4.x → companion/src/main/java/io/github/jpbaking/smsgateway/companion/api/GatewayClient.kt. 5.5.0 also fixes request-body timeouts that were not applied correctly
 - okhttp-sse 5.5.1 source, RealEventSource.kt: still no automatic retry, still cancels only the full-call timeout, and a cancelled source now reports onFailure("canceled") → companion/src/main/java/io/github/jpbaking/smsgateway/companion/api/GatewayClient.kt events(); awaitClose has already ended that flow
+- sub-task 3, `./gradlew :companion:testDebugUnitTest` → exit 0, BUILD SUCCESSFUL in 9s; `git diff` shows no change under companion/src
+- New warnings with okhttp 5: UNNECESSARY_SAFE_CALL at companion api/GatewayClient.kt:143 and :151, because Response.body is no longer nullable; harmless, left as is
+- Verify block, run as one chain (GRADLE_OPTS="-Dorg.gradle.parallel=true -Dorg.gradle.warning.mode=all" in the environment) → exit 0, BUILD SUCCESSFUL in 14s, 72 tasks executed and 131 up to date; tests app 67, companion 28, 0 failed, 0 errors, 0 skipped
+- app/schemas 5.json checksum → 21d4e65e…, unchanged (the folder is untracked, so the git diff in Verify cannot see a change)
+- aapt2 on both release APKs → minSdkVersion 28, targetSdkVersion 35, compileSdkVersion 37. The companion's existing androidx.startup provider now also runs okhttp3.internal.platform.PlatformInitializer

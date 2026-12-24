@@ -13,7 +13,7 @@ coroutines = "1.11.0"
 serialization = "1.13.0"
 desugar = "2.1.5"
 junit = "4.13.2"
-okhttp = "4.12.0"
+okhttp = "5.5.1"
 robolectric = "4.18.1"
 
 [libraries]
