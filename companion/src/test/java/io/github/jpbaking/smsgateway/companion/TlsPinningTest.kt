@@ -1,10 +1,13 @@
 package io.github.jpbaking.smsgateway.companion
 
+import io.github.jpbaking.smsgateway.companion.api.GatewayClient
 import io.github.jpbaking.smsgateway.companion.api.Tls
+import java.io.IOException
 import java.net.InetAddress
 import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
 import javax.net.ssl.SSLHandshakeException
+import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.mockwebserver.MockResponse
@@ -65,6 +68,34 @@ class TlsPinningTest {
 
         assertRefused(pin = Tls.fingerprint(pinned.certificate))
     }
+
+    @Test
+    fun `reads the certificate of a gateway nobody trusts yet`() {
+        val cert = selfSigned("gateway.example")
+        serve(cert)
+
+        assertEquals(cert.certificate, readCertificate("https://127.0.0.1:${gateway.port}"))
+    }
+
+    @Test
+    fun `reads the gateway's own certificate, not its issuer's`() {
+        val ca = HeldCertificate.Builder().certificateAuthority(0).build()
+        val cert = HeldCertificate.Builder().signedBy(ca).addSubjectAlternativeName(HOST).build()
+        serve(cert, ca.certificate)
+
+        assertEquals(cert.certificate, readCertificate("https://127.0.0.1:${gateway.port}"))
+    }
+
+    @Test
+    fun `says so when there is no certificate to read`() {
+        gateway.enqueue(MockResponse().setBody("ok"))
+        gateway.start(InetAddress.getByName("127.0.0.1"), 0)
+
+        val error = assertThrows(IOException::class.java) { readCertificate("http://127.0.0.1:${gateway.port}") }
+        assertTrue("$error", error.message.orEmpty().contains("didn't present a certificate"))
+    }
+
+    private fun readCertificate(url: String): X509Certificate = runBlocking { GatewayClient.fetchCertificate(url) }
 
     private fun selfSigned(name: String): HeldCertificate =
         HeldCertificate.Builder().addSubjectAlternativeName(name).build()
