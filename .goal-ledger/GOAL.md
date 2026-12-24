@@ -30,9 +30,9 @@
 - [todo] phase-0004 — Update the website build to Node.js 26 LTS
 
 ## Handoff
-- Current position: ledger approved, phase-0001 not delegated yet
-- Next role: planner
-- Next action: delegate phase-0001
+- Current position: phase-0001 delegated
+- Next role: executor
+- Next action: execute phase-0001
 - Last verified evidence: none
 - Blockers: none
 
@@ -48,3 +48,4 @@
 - user decision 2026-12-24: work from main now, independent of pull request #22 (feat/self-update)
 - user requirement 2026-12-24: the supported Android versions must not change: minSdk 28 and targetSdk 35 are fixed values
 - this ledger lives in a git worktree of the repo, because the main checkout holds the user's work in progress on feat/self-update
+- planner recorded the baseline APKs (package, permissions, SDK versions, components) and delegated phase-0001
