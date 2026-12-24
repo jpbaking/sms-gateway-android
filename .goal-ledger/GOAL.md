@@ -24,15 +24,15 @@
 - Work upstream at start: none
 
 ## Phases
-- [todo] phase-0001 — Move to Gradle 9.9, Android Gradle plugin 9.5, and Kotlin 2.5
+- [ongoing] phase-0001 — Move to Gradle 9.9, Android Gradle plugin 9.5, and Kotlin 2.5
 - [todo] phase-0002 — Update the libraries
 - [todo] phase-0003 — Build on Java 25 LTS
 - [todo] phase-0004 — Update the website build to Node.js 26 LTS
 
 ## Handoff
-- Current position: phase-0001 delegated
+- Current position: phase-0001 executing
 - Next role: executor
-- Next action: execute phase-0001
+- Next action: finish phase-0001
 - Last verified evidence: none
 - Blockers: none
 

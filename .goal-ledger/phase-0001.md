@@ -1,6 +1,6 @@
 # phase-0001 — Move to Gradle 9.9, Android Gradle plugin 9.5, and Kotlin 2.5
 
-- Status: todo
+- Status: ongoing
 - Owner: executor
 - Depends on: none
 - Goal: Both apps build and pass their tests on the current build toolchain, with library versions unchanged.
@@ -20,7 +20,7 @@ The missing app/src/main/jniLibs folder (the cloudflared binary) is normal: CI b
 - Out: minSdk, targetSdk, applicationId, permissions, manifests, app/schemas/, .github/, site/, docs/, scripts/
 
 ## Sub-tasks
-1. [todo] Update the wrapper with `./gradlew wrapper --gradle-version 9.9.4 --distribution-type bin`, run twice so the wrapper jar and scripts are refreshed too — done when: `./gradlew --version` prints Gradle 9.9.4
+1. [ongoing] Update the wrapper with `./gradlew wrapper --gradle-version 9.9.4 --distribution-type bin`, run twice so the wrapper jar and scripts are refreshed too — done when: `./gradlew --version` prints Gradle 9.9.4
 2. [todo] In gradle/libs.versions.toml set agp to 9.5.3, kotlin to 2.5.0, and ksp to 2.3.16; remove the kotlin-android plugin entry and every use of it in the three build.gradle.kts files — done when: `grep -rn 'kotlin.android\|kotlin-android' --include='*.kts' --include='*.toml' .` finds only the kotlinx-coroutines-android library
 3. [todo] Set compileSdk to 37 in app/build.gradle.kts and companion/build.gradle.kts — done when: both files say `compileSdk = 37`
 4. [todo] Fix build script and Kotlin compile errors caused by the new versions, without changing behaviour — done when: `./gradlew assembleDebug` exits 0
