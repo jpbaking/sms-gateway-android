@@ -28,12 +28,12 @@
 - [done] phase-0002 — Update the libraries
 - [done] phase-0003 — Build on Java 25 LTS
 - [done] phase-0004 — Update the website build to Node.js 26 LTS
-- [todo] phase-0005 — Cover the companion's certificate pinning with tests
+- [ongoing] phase-0005 — Cover the companion's certificate pinning with tests
 
 ## Handoff
-- Current position: phase-0005 delegated
+- Current position: phase-0005 executing
 - Next role: executor
-- Next action: execute phase-0005
+- Next action: finish phase-0005
 - Last verified evidence: phase-0004 Verify block exit 0 (site build, npm audit, actionlint)
 - Blockers: none
 

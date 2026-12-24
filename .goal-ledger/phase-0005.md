@@ -1,6 +1,6 @@
 # phase-0005 — Cover the companion's certificate pinning with tests
 
-- Status: todo
+- Status: ongoing
 - Owner: executor
 - Depends on: phase-0002
 - Goal: Unit tests prove that pinning accepts only the pinned certificate, with OkHttp 5.
@@ -17,7 +17,7 @@ Server URLs must use a host name that is not in the certificate in at least one 
 - Out: companion/src/main/, app/
 
 ## Sub-tasks
-1. [todo] Add okhttp-tls as a testImplementation dependency of the companion — done when: `./gradlew :companion:dependencies --configuration releaseRuntimeClasspath` does not list it
+1. [ongoing] Add okhttp-tls as a testImplementation dependency of the companion — done when: `./gradlew :companion:dependencies --configuration releaseRuntimeClasspath` does not list it
 2. [todo] Write TlsPinningTest.kt with these cases, each making a real HTTPS request through a client built with Tls.apply: the pinned self-signed certificate is accepted; it is accepted when the host name does not match the certificate; a different self-signed certificate is refused; an unpinned client refuses a self-signed certificate; a certificate signed by the same test CA but with another fingerprint is refused — done when: `./gradlew :companion:testDebugUnitTest` passes and each refused case asserts an SSL exception, not just any failure
 3. [todo] Prove the tests can fail: temporarily make PinnedTrustManager accept everything, run them, record which fail, and undo it — done when: Evidence names at least the two refused-certificate tests, and `git diff -- companion/src/main` is empty
 
