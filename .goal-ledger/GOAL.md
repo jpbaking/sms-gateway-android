@@ -6,7 +6,7 @@
 - Done when: the Full verification command exits 0, and the release APKs' package, permissions, SDK versions, and exported components match those built from the baseline commit.
 - Goal status: executing
 - Goal status meaning: drafting | approved | executing | blocked-on-human | in-review | awaiting-acceptance | completed | abandoned
-- Last completed phase: phase-0002
+- Last completed phase: phase-0003
 
 ## Execution
 - Execution mode: delegated
@@ -26,16 +26,16 @@
 ## Phases
 - [done] phase-0001 — Move to Gradle 9.9, Android Gradle plugin 9.5, and Kotlin 2.5
 - [done] phase-0002 — Update the libraries
-- [needs-human — reason: actionlint reports an error that already exists on the baseline commit ba922c3: .github/workflows/release.yml:66:9: shellcheck SC2035:info:10:23: Use ./*glob* or -- *glob* so names with dashes won't become options. It comes from `sha256sum *.apk`. May the executor change it to `sha256sum -- *.apk`, or should Verify ignore SC2035?] phase-0003 — Build on Java 25 LTS
+- [done] phase-0003 — Build on Java 25 LTS
 - [todo] phase-0004 — Update the website build to Node.js 26 LTS
 - [todo] phase-0005 — Cover the companion's certificate pinning with tests
 
 ## Handoff
-- Current position: phase-0003 blocked in Verify, all sub-tasks done
-- Next role: planner
-- Next action: resolve phase-0003 blocker
+- Current position: phase-0004 delegated
+- Next role: executor
+- Next action: execute phase-0004
 - Last verified evidence: phase-0002 Verify block exit 0 (95 unit tests, debug and release builds)
-- Blockers: actionlint reports an error that already exists on the baseline commit ba922c3: .github/workflows/release.yml:66:9: shellcheck SC2035:info:10:23: Use ./*glob* or -- *glob* so names with dashes won't become options. It comes from `sha256sum *.apk`. May the executor change it to `sha256sum -- *.apk`, or should Verify ignore SC2035?
+- Blockers: none
 
 ## Review
 - Reviewed by: none
@@ -62,3 +62,4 @@
 - planner added phase-0005: certificate pinning had no test for a real TLS connection
 - delegated phase-0003
 - executor escalated phase-0003: builds and tests pass on Java 25, actionlint fails on an error already in the baseline
+- planner closed phase-0003 after fixing a lint finding the baseline already had; delegated phase-0004

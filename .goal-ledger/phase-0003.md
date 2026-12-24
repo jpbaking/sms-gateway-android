@@ -1,6 +1,6 @@
 # phase-0003 — Build on Java 25 LTS
 
-- Status: needs-human — reason: actionlint reports an error that already exists on the baseline commit ba922c3: .github/workflows/release.yml:66:9: shellcheck SC2035:info:10:23: Use ./*glob* or -- *glob* so names with dashes won't become options. It comes from `sha256sum *.apk`. May the executor change it to `sha256sum -- *.apk`, or should Verify ignore SC2035?
+- Status: done
 - Owner: executor
 - Depends on: phase-0002
 - Goal: Local and CI builds run on Java 25 LTS and still produce Java 17 bytecode.
@@ -36,6 +36,7 @@ export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools JAVA_HOME=$HOME
 - sub-task 2: java-version 25 in ci.yml (two jobs) and release.yml
 - sub-task 3: CONTRIBUTING.md:13 names JDK 25; it no longer says Android Studio installs the JDK, only that it can download it. README.md names no JDK
 - Verify: builds and tests passed, then actionlint failed on a line this phase did not change; the baseline has the same error, so escalated
+- planner: took the phase back, changed `sha256sum *.apk` to `sha256sum -- *.apk` in release.yml, and closed it
 
 ## Evidence
 - (append-only: command → observed result)
@@ -46,3 +47,4 @@ export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools JAVA_HOME=$HOME
 - Verify block (GRADLE_OPTS="-Dorg.gradle.parallel=true -Dorg.gradle.warning.mode=all" in the environment) → exit 1. Gradle part: BUILD SUCCESSFUL in 20s, 203 tasks executed; tests app 67, companion 28, 0 failed, 0 errors, 0 skipped. actionlint part: release.yml:66:9 SC2035
 - actionlint 1.7.12 on ci.yml and release.yml from baseline ba922c3 → exit 1, the same single error
 - app/schemas 5.json checksum unchanged (21d4e65e…)
+- planner: actionlint on both workflows → exit 0; `./gradlew assembleDebug testDebugUnitTest testReleaseUnitTest assembleRelease` on Java 25 → BUILD SUCCESSFUL, no test failures
