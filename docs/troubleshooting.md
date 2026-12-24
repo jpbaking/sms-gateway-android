@@ -101,7 +101,7 @@ accepted the message.
 
 ## The database is getting big
 
-In **Settings → Storage**, tap **Edit**, lower **Keep messages for**, tap **Save**, then tap **Clean up now**. The default is 30 days.
+In **Settings → Storage & backup**, tap **Edit**, lower **Keep messages for**, tap **Save**, then tap **Clean up now**. The default is 30 days.
 
 ## The companion app can't connect
 

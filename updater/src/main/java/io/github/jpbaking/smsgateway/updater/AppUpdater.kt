@@ -11,6 +11,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -220,7 +221,14 @@ class AppUpdater(
                     val now = System.currentTimeMillis()
                     if (now - lastReportMs >= 100L || (total > 0L && downloaded >= total)) {
                         lastReportMs = now
-                        _state.value = UpdateState.Downloading(release, downloaded, total, isMajor)
+                        // Progress can still come in after a cancel, which must keep its state.
+                        _state.update {
+                            if (it is UpdateState.Downloading) {
+                                UpdateState.Downloading(release, downloaded, total, isMajor)
+                            } else {
+                                it
+                            }
+                        }
                     }
                 }
                 prefs.savePendingUpdate(

@@ -151,6 +151,7 @@ class BackupManager(
 
     /** Reads and validates a user-selected backup file for preview before confirming restore. */
     suspend fun inspectBackup(fileUri: Uri): Result<ParsedBackupArchive> = runCatching {
+        clearStatus() // The result of an earlier backup or restore says nothing about this file.
         BackupStore.readBackup(appContext, fileUri, host.backupAppTag)
     }
 

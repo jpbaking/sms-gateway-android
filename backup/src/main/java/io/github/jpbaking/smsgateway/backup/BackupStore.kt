@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -97,7 +98,13 @@ object BackupStore {
     ): ParsedBackupArchive = withContext(Dispatchers.IO) {
         val input = context.contentResolver.openInputStream(fileUri)
             ?: throw BackupException("Could not open the selected backup file.")
-        input.use { BackupArchive.readZip(it, expectedAppTag) }
+        try {
+            input.use { BackupArchive.readZip(it, expectedAppTag) }
+        } catch (e: BackupException) {
+            throw e
+        } catch (e: IOException) {
+            throw BackupException("This file is damaged or isn't a backup.", e)
+        }
     }
 
     private fun pruneOldBackups(dir: DocumentFile, filePrefix: String, keepLast: Int) {

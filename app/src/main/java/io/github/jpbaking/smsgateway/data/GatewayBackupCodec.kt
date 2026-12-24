@@ -1,5 +1,6 @@
 package io.github.jpbaking.smsgateway.data
 
+import android.database.SQLException
 import androidx.room.withTransaction
 import io.github.jpbaking.smsgateway.BuildConfig
 import io.github.jpbaking.smsgateway.GatewayApp
@@ -295,15 +296,19 @@ object GatewayBackupCodec {
                 } ?: throw BackupException("The server didn't stop, so nothing was restored. Try again.")
             }
 
-            app.db.withTransaction {
-                app.db.events().deleteAll()
-                app.db.messages().deleteAll()
-                app.db.webhooks().deleteAll()
-                app.db.apiKeys().deleteAll()
+            try {
+                app.db.withTransaction {
+                    app.db.events().deleteAll()
+                    app.db.messages().deleteAll()
+                    app.db.webhooks().deleteAll()
+                    app.db.apiKeys().deleteAll()
 
-                if (apiKeyEntities.isNotEmpty()) app.db.apiKeys().insertAll(apiKeyEntities)
-                if (webhookEntities.isNotEmpty()) app.db.webhooks().insertAll(webhookEntities)
-                if (messageEntities.isNotEmpty()) app.db.messages().insertAll(messageEntities)
+                    if (apiKeyEntities.isNotEmpty()) app.db.apiKeys().insertAll(apiKeyEntities)
+                    if (webhookEntities.isNotEmpty()) app.db.webhooks().insertAll(webhookEntities)
+                    if (messageEntities.isNotEmpty()) app.db.messages().insertAll(messageEntities)
+                }
+            } catch (e: SQLException) {
+                throw BackupException("The backup's contents are inconsistent, so nothing was restored.", e)
             }
 
             val st = snapshot.settings

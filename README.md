@@ -28,6 +28,8 @@ sends each message. Everything runs on the phone: no cloud service, no subscript
 - 🔐 **Optional HTTPS**, with a self-signed certificate, your own PEM files, or a PKCS#12 file
 - 🌍 **Optional public access** through the built-in Cloudflare Tunnel: a fixed HTTPS address that
   works on mobile data, with no port forwarding
+- 🗄️ **Backup and restore**, by hand or on a schedule, also to move to another phone
+- 🔄 **Updates in the app**, checked against the release's checksum. Automatic if you turn it on
 - 🔋 Runs as a foreground service, survives reboots, works on **Android 9 and newer**
 - ❓ **Help built in**: the **?** on every screen opens the matching page of the user guide
 
@@ -65,7 +67,8 @@ Every [release](https://github.com/jpbaking/sms-gateway-android/releases) has tw
 
 To check a download, compare the output of `sha256sum sms-gateway-*.apk` (macOS:
 `shasum -a 256 sms-gateway-*.apk`) with the release's `SHA256SUMS.txt`. Updates install over the
-previous version and keep your settings and data.
+previous version and keep your settings and data. From v1.2.0, both apps can also
+[update themselves](docs/settings.md#updates).
 
 ## Quick start
 
