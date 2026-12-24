@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -71,7 +73,11 @@ android {
 }
 
 kotlin {
-    jvmToolchain(17)
+    // Builds run on JDK 25. The bytecode in the APK stays Java 17, like compileOptions above.
+    jvmToolchain(25)
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_17
+    }
 }
 
 dependencies {

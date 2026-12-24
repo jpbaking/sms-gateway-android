@@ -10,7 +10,7 @@ Thanks for helping out! Bug reports, fixes and ideas are all welcome.
 
 ## Development setup
 
-You need **JDK 17** and the **Android SDK** (Android Studio installs both).
+You need **JDK 25** and the **Android SDK**. Android Studio installs the SDK and can download the JDK.
 
 ```sh
 git clone https://github.com/jpbaking/sms-gateway-android
