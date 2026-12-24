@@ -71,13 +71,20 @@ object Tls {
     }
 
     /**
-     * Accepts anything. Used only to *read* the certificate a gateway presents, so its fingerprint
-     * can be shown for the user to compare and pin. Never used for API calls.
+     * Accepts anything and keeps the certificate the server presented. Used only to *read* it, so
+     * its fingerprint can be shown for the user to compare and pin. Never used for API calls.
      */
     @SuppressLint("CustomX509TrustManager", "TrustAllX509TrustManager")
-    internal object InspectOnly : X509TrustManager {
+    internal class InspectOnly : X509TrustManager {
+        /** OkHttp leaves this one out of its handshake when no trusted issuer signed it. */
+        @Volatile
+        var presented: X509Certificate? = null
+            private set
+
         override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) = Unit
-        override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) = Unit
+        override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) {
+            presented = chain?.firstOrNull()
+        }
         override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
     }
 }

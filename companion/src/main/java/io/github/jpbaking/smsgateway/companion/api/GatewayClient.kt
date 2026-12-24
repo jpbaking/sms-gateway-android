@@ -186,20 +186,19 @@ class GatewayClient(val config: GatewayConfig) {
          * so the user can compare its fingerprint with the gateway's and choose to trust it.
          */
         suspend fun fetchCertificate(baseUrl: String): X509Certificate {
-            val context = SSLContext.getInstance("TLS").apply { init(null, arrayOf(Tls.InspectOnly), SecureRandom()) }
+            val inspect = Tls.InspectOnly()
+            val context = SSLContext.getInstance("TLS").apply { init(null, arrayOf(inspect), SecureRandom()) }
             val client = OkHttpClient.Builder()
                 .connectTimeout(15, TimeUnit.SECONDS)
                 .readTimeout(15, TimeUnit.SECONDS)
                 .followRedirects(false)
                 .followSslRedirects(false)
-                .sslSocketFactory(context.socketFactory, Tls.InspectOnly)
+                .sslSocketFactory(context.socketFactory, inspect)
                 .hostnameVerifier { _, _ -> true }
                 .build()
-            val response = client.newCall(Request.Builder().url("$baseUrl/health").build()).await()
-            response.use {
-                return it.handshake?.peerCertificates?.firstOrNull() as? X509Certificate
-                    ?: throw IOException("The gateway didn't present a certificate. Is the URL https://?")
-            }
+            client.newCall(Request.Builder().url("$baseUrl/health").build()).await().close()
+            return inspect.presented
+                ?: throw IOException("The gateway didn't present a certificate. Is the URL https://?")
         }
     }
 }
