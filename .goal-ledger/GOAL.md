@@ -1,0 +1,50 @@
+# GOAL — Refresh the build toolchain and libraries
+
+## Goal
+- Goal ID: 20261224-dependency-refresh
+- Outcome: Both apps build with current Gradle, Android Gradle plugin, Kotlin, and libraries on Java 25 LTS, and the website builds on Node.js 26 LTS, with no change to what users see: the same application IDs, permissions, components, minSdk 28, and targetSdk 35.
+- Done when: the Full verification command exits 0, and the release APKs' package, permissions, SDK versions, and exported components match those built from the baseline commit.
+- Goal status: executing
+- Goal status meaning: drafting | approved | executing | blocked-on-human | in-review | awaiting-acceptance | completed | abandoned
+- Last completed phase: none
+
+## Execution
+- Execution mode: delegated
+- Planner tier: Claude Opus 5.6 (plans, compares the APKs with the baseline, reviews, accepts for the user)
+- Executor tier: claude --model opus --effort medium via the herdr-subagent skill
+- Full verification: export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools JAVA_HOME=$HOME/.sdkman/candidates/java/current && ./gradlew --console=plain assembleDebug testDebugUnitTest assembleRelease && [ "$(grep -h 'minSdk = ' app/build.gradle.kts companion/build.gradle.kts | sort -u | tr -d ' ')" = "minSdk=28" ] && [ "$(grep -h 'targetSdk = ' app/build.gradle.kts companion/build.gradle.kts | sort -u | tr -d ' ')" = "targetSdk=35" ] && (cd site && npm ci --no-audit --no-fund && npm run build)
+
+## Git
+- Repository: yes
+- Strategy: isolated-branch
+- Starting branch: main
+- Work branch: goal/20261224-dependency-refresh
+- Baseline commit: ba922c3457ec2f5d18bb397ca63ca9e18e59fa25
+- Starting upstream at start: origin/main@ba922c3457ec2f5d18bb397ca63ca9e18e59fa25
+- Work upstream at start: none
+
+## Phases
+- [todo] phase-0001 — Move to Gradle 9.9, Android Gradle plugin 9.5, and Kotlin 2.5
+- [todo] phase-0002 — Update the libraries
+- [todo] phase-0003 — Build on Java 25 LTS
+- [todo] phase-0004 — Update the website build to Node.js 26 LTS
+
+## Handoff
+- Current position: ledger approved, phase-0001 not delegated yet
+- Next role: planner
+- Next action: delegate phase-0001
+- Last verified evidence: none
+- Blockers: none
+
+## Review
+- Reviewed by: none
+- Verification result: none
+- Diff reviewed: none
+- Findings: none
+
+## Log
+- created ledger with 4 phases (first ledger in this repo)
+- user approved Gates A to C on 2026-12-24: everything upgraded to current versions (LTS where one exists), goal branch, pull request, merge by the planner once CI and Gate D pass. No release tag
+- user decision 2026-12-24: work from main now, independent of pull request #22 (feat/self-update)
+- user requirement 2026-12-24: the supported Android versions must not change: minSdk 28 and targetSdk 35 are fixed values
+- this ledger lives in a git worktree of the repo, because the main checkout holds the user's work in progress on feat/self-update
