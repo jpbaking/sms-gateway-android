@@ -6,7 +6,7 @@
 - Done when: the Full verification command exits 0, and the release APKs' package, permissions, SDK versions, and exported components match those built from the baseline commit.
 - Goal status: executing
 - Goal status meaning: drafting | approved | executing | blocked-on-human | in-review | awaiting-acceptance | completed | abandoned
-- Last completed phase: none
+- Last completed phase: phase-0001
 
 ## Execution
 - Execution mode: delegated
@@ -24,16 +24,16 @@
 - Work upstream at start: none
 
 ## Phases
-- [ongoing] phase-0001 — Move to Gradle 9.9, Android Gradle plugin 9.5, and Kotlin 2.5
+- [done] phase-0001 — Move to Gradle 9.9, Android Gradle plugin 9.5, and Kotlin 2.5
 - [todo] phase-0002 — Update the libraries
 - [todo] phase-0003 — Build on Java 25 LTS
 - [todo] phase-0004 — Update the website build to Node.js 26 LTS
 
 ## Handoff
-- Current position: phase-0001 executing
-- Next role: executor
-- Next action: finish phase-0001
-- Last verified evidence: none
+- Current position: phase-0001 done
+- Next role: planner
+- Next action: review phase-0001 and continue
+- Last verified evidence: phase-0001 Verify block exit 0 (95 unit tests, debug and release builds)
 - Blockers: none
 
 ## Review
@@ -49,3 +49,4 @@
 - user requirement 2026-12-24: the supported Android versions must not change: minSdk 28 and targetSdk 35 are fixed values
 - this ledger lives in a git worktree of the repo, because the main checkout holds the user's work in progress on feat/self-update
 - planner recorded the baseline APKs (package, permissions, SDK versions, components) and delegated phase-0001
+- executor finished phase-0001: Verify exit 0, no source changes needed

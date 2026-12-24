@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
@@ -15,7 +14,7 @@ val docsRef: String = System.getenv("VERSION_NAME")?.let { "v" + it.removePrefix
 
 android {
     namespace = "io.github.jpbaking.smsgateway.companion"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "io.github.jpbaking.smsgateway.companion"
