@@ -1,6 +1,6 @@
 # phase-0002 — Update the libraries
 
-- Status: needs-human — reason: composeBom 2026.12.00 (Compose 1.13.1) requires compileSdk 37.1 or later, but both apps compile against 37.0 and only platforms;android-37.0 is installed. Which should be used: compileSdk 37.1 or 37.2 (and may the executor install that SDK platform), or an older composeBom?
+- Status: todo
 - Owner: executor
 - Depends on: phase-0001
 - Goal: Every library is at its current stable version.
@@ -13,12 +13,16 @@ Room stays on the 2.x line: Room 3 is a different artifact (androidx.room3) and 
 The gateway must keep running in the background for weeks, so WorkManager and lifecycle behaviour matters more than new features.
 The companion talks to the gateway with OkHttp, including certificate pinning and server-sent events.
 
+Planner decision after the escalation (2026-12-24): compile against Android 37.1, the lowest version Compose 1.13.1 accepts. Set it in both apps with the
+Android Gradle plugin's block form, `compileSdk { version = release(37) { minorApiLevel = 1 } }`. platforms;android-37.1 is installed. CI installs
+missing platforms by itself. minSdk 28 and targetSdk 35 stay fixed. The two deprecated Compose classes in SettingsScreen.kt may stay.
+
 ## Scope
 - In: gradle/libs.versions.toml, app/build.gradle.kts, companion/build.gradle.kts, app/src/, companion/src/
 - Out: minSdk, targetSdk, applicationId, permissions, manifests, app/schemas/, .github/, site/, docs/, scripts/
 
 ## Sub-tasks
-1. [ongoing] In gradle/libs.versions.toml set coreKtx 1.20.0, documentfile 1.1.0 (only if that entry exists), activityCompose 1.13.1, lifecycle 2.11.1, composeBom 2026.12.00, room 2.8.5, work 2.12.0 — done when: `./gradlew assembleDebug testDebugUnitTest` exits 0
+1. [todo] In gradle/libs.versions.toml set coreKtx 1.20.0, documentfile 1.1.0 (only if that entry exists), activityCompose 1.13.1, lifecycle 2.11.1, composeBom 2026.12.00, room 2.8.5, work 2.12.0 — done when: `./gradlew assembleDebug testDebugUnitTest` exits 0
 2. [todo] Set ktor 3.6.3, coroutines 1.11.0, serialization 1.13.0, robolectric 4.18.1 (desugar 2.1.5 and junit 4.13.2 are already current) — done when: `./gradlew assembleDebug testDebugUnitTest` exits 0
 3. [todo] Set okhttp 5.5.1 and fix the companion's compile errors, keeping the same timeouts, pinning, and event-stream behaviour — done when: `./gradlew :companion:testDebugUnitTest` exits 0
 4. [todo] Read the release notes for the versions skipped in WorkManager (2.10 to 2.12), lifecycle (2.9 to 2.11), Ktor server CIO (3.3 to 3.6), and OkHttp (4.12 to 5.5), and record in `## Evidence` each behaviour change that touches code in this repo, with the file it touches — done when: Evidence has at least one line per library
@@ -36,6 +40,7 @@ export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools JAVA_HOME=$HOME
 ## Log
 - (append-only, one line per event)
 - sub-task 1: set the six versions that exist in the catalog (there is no documentfile entry); the build failed on the compileSdk requirement, so escalated after one attempt because the phase does not choose a higher compileSdk
+- planner: answered the escalation (compileSdk 37.1) and returned the phase to todo
 
 ## Evidence
 - (append-only: command → observed result)
