@@ -1,3 +1,4 @@
+import com.android.build.api.variant.HostTestBuilder
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -95,6 +96,14 @@ android {
                 "/META-INF/*.kotlin_module",
             )
         }
+    }
+}
+
+// Android Gradle plugin 9 creates unit tests for debug only. The release workflow also runs them on
+// the release variant.
+androidComponents {
+    beforeVariants(selector().withBuildType("release")) { variant ->
+        variant.hostTests[HostTestBuilder.UNIT_TEST_TYPE]?.enable = true
     }
 }
 

@@ -12,7 +12,7 @@
 - Execution mode: delegated
 - Planner tier: Claude Opus 5.6 (plans, compares the APKs with the baseline, reviews, accepts for the user)
 - Executor tier: claude --model opus --effort medium via the herdr-subagent skill
-- Full verification: export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools JAVA_HOME=$HOME/.sdkman/candidates/java/current && ./gradlew --console=plain assembleDebug testDebugUnitTest assembleRelease && [ "$(grep -h 'minSdk = ' app/build.gradle.kts companion/build.gradle.kts | sort -u | tr -d ' ')" = "minSdk=28" ] && [ "$(grep -h 'targetSdk = ' app/build.gradle.kts companion/build.gradle.kts | sort -u | tr -d ' ')" = "targetSdk=35" ] && (cd site && npm ci --no-audit --no-fund && npm run build)
+- Full verification: export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools JAVA_HOME=$HOME/.sdkman/candidates/java/current && ./gradlew --console=plain assembleDebug testDebugUnitTest && ./gradlew --console=plain :app:assembleRelease :app:testReleaseUnitTest :companion:assembleRelease :companion:testReleaseUnitTest && [ "$(grep -h 'minSdk = ' app/build.gradle.kts companion/build.gradle.kts | sort -u | tr -d ' ')" = "minSdk=28" ] && [ "$(grep -h 'targetSdk = ' app/build.gradle.kts companion/build.gradle.kts | sort -u | tr -d ' ')" = "targetSdk=35" ] && (cd site && npm ci --no-audit --no-fund && npm run build)
 
 ## Git
 - Repository: yes
@@ -31,9 +31,9 @@
 - [todo] phase-0005 — Cover the companion's certificate pinning with tests
 
 ## Handoff
-- Current position: phase-0004 done
-- Next role: planner
-- Next action: review phase-0004 and continue
+- Current position: phase-0005 delegated
+- Next role: executor
+- Next action: execute phase-0005
 - Last verified evidence: phase-0004 Verify block exit 0 (site build, npm audit, actionlint)
 - Blockers: none
 
@@ -64,3 +64,6 @@
 - executor escalated phase-0003: builds and tests pass on Java 25, actionlint fails on an error already in the baseline
 - planner closed phase-0003 after fixing a lint finding the baseline already had; delegated phase-0004
 - executor finished phase-0004: Verify exit 0; heading ids, links and text unchanged, only code highlighting differs
+- planner corrected phase-0003: its closing evidence was wrong, release unit tests were missing under Android Gradle plugin 9; fixed, and the release workflow's command added to Full verification
+- planner verified phase-0004: diff and evidence read; one JSON sample in docs/webhooks.html is coloured differently by highlight.js 11.13, which is accepted
+- delegated phase-0005

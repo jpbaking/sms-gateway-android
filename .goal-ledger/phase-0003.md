@@ -37,6 +37,7 @@ export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools JAVA_HOME=$HOME
 - sub-task 3: CONTRIBUTING.md:13 names JDK 25; it no longer says Android Studio installs the JDK, only that it can download it. README.md names no JDK
 - Verify: builds and tests passed, then actionlint failed on a line this phase did not change; the baseline has the same error, so escalated
 - planner: took the phase back, changed `sha256sum *.apk` to `sha256sum -- *.apk` in release.yml, and closed it
+- planner: CORRECTION. The phase was closed with a wrong evidence line: the build with testReleaseUnitTest had failed. Reopened, fixed, and closed again in this commit
 
 ## Evidence
 - (append-only: command → observed result)
@@ -48,3 +49,6 @@ export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools JAVA_HOME=$HOME
 - actionlint 1.7.12 on ci.yml and release.yml from baseline ba922c3 → exit 1, the same single error
 - app/schemas 5.json checksum unchanged (21d4e65e…)
 - planner: actionlint on both workflows → exit 0; `./gradlew assembleDebug testDebugUnitTest testReleaseUnitTest assembleRelease` on Java 25 → BUILD SUCCESSFUL, no test failures
+- planner: CORRECTION of the line above: that command FAILED ("Task 'testReleaseUnitTest' not found"). Android Gradle plugin 9 creates unit tests for the debug build type only, and release.yml runs :app:testReleaseUnitTest and :companion:testReleaseUnitTest, so the next release would have failed
+- planner: enabled release unit tests with androidComponents in both apps; in a clean copy, CI's command and then release.yml's command → both BUILD SUCCESSFUL (exit codes checked); tests app 67 and companion 28 in each of debug and release, 0 failed
+- planner: note, not new: in a checkout without app/schemas, building debug and release in one Gradle call can fail, because both write app/schemas at once. Neither workflow does that
