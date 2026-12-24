@@ -26,14 +26,14 @@
 ## Phases
 - [done] phase-0001 — Move to Gradle 9.9, Android Gradle plugin 9.5, and Kotlin 2.5
 - [done] phase-0002 — Update the libraries
-- [todo] phase-0003 — Build on Java 25 LTS
+- [ongoing] phase-0003 — Build on Java 25 LTS
 - [todo] phase-0004 — Update the website build to Node.js 26 LTS
 - [todo] phase-0005 — Cover the companion's certificate pinning with tests
 
 ## Handoff
-- Current position: phase-0003 delegated
+- Current position: phase-0003 executing
 - Next role: executor
-- Next action: execute phase-0003
+- Next action: finish phase-0003
 - Last verified evidence: phase-0002 Verify block exit 0 (95 unit tests, debug and release builds)
 - Blockers: none
 

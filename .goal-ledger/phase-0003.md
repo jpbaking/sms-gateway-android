@@ -1,6 +1,6 @@
 # phase-0003 — Build on Java 25 LTS
 
-- Status: todo
+- Status: ongoing
 - Owner: executor
 - Depends on: phase-0002
 - Goal: Local and CI builds run on Java 25 LTS and still produce Java 17 bytecode.
@@ -16,7 +16,7 @@ raising it gains nothing. Only the JDK that runs Gradle, the compilers, and the 
 - Out: compileOptions values, minSdk, targetSdk, site/, docs/, app/src/, companion/src/
 
 ## Sub-tasks
-1. [todo] Change `jvmToolchain(17)` to `jvmToolchain(25)` in both module build files and make the Kotlin JVM target stay 17 explicitly — done when: `javap -v` on one compiled class of each app prints `major version: 61`
+1. [ongoing] Change `jvmToolchain(17)` to `jvmToolchain(25)` in both module build files and make the Kotlin JVM target stay 17 explicitly — done when: `javap -v` on one compiled class of each app prints `major version: 61`
 2. [todo] Change `java-version: 17` to `java-version: 25` in ci.yml and release.yml — done when: `grep -rn 'java-version' .github/workflows` shows only 25
 3. [todo] Update every statement in CONTRIBUTING.md and README.md that names the JDK needed to build — done when: `grep -niE 'jdk|java 1?7|java-17' CONTRIBUTING.md README.md` shows no 17 as a requirement
 
