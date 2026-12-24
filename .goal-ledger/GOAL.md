@@ -4,7 +4,7 @@
 - Goal ID: 20261224-dependency-refresh
 - Outcome: Both apps build with current Gradle, Android Gradle plugin, Kotlin, and libraries on Java 25 LTS, and the website builds on Node.js 26 LTS, with no change to what users see: the same application IDs, permissions, components, minSdk 28, and targetSdk 35.
 - Done when: the Full verification command exits 0, and the release APKs' package, permissions, SDK versions, and exported components match those built from the baseline commit.
-- Goal status: executing
+- Goal status: completed
 - Goal status meaning: drafting | approved | executing | blocked-on-human | in-review | awaiting-acceptance | completed | abandoned
 - Last completed phase: phase-0005
 
@@ -31,17 +31,17 @@
 - [done] phase-0005 — Cover the companion's certificate pinning with tests
 
 ## Handoff
-- Current position: phase-0005 done
+- Current position: completed
 - Next role: planner
-- Next action: review phase-0005 and continue
-- Last verified evidence: phase-0005 Verify block exit 0 (33 companion tests, release build)
+- Next action: none
+- Last verified evidence: Full verification exit 0 on 2026-12-24; release APKs keep package, permissions, SDK versions, and database schema
 - Blockers: none
 
 ## Review
-- Reviewed by: none
-- Verification result: none
-- Diff reviewed: none
-- Findings: none
+- Reviewed by: planner (Claude Opus 5.6), 2026-12-24
+- Verification result: Full verification exit 0 on Java 25 and Node.js 26, including the release workflow's Gradle command: app 67 and companion 33 tests in debug and release, 0 failed
+- Diff reviewed: ba922c3..HEAD, read in full except the lock file and the Gradle wrapper, whose jar checksum matches gradle.org; no file under app/src/main or companion/src/main changed
+- Findings: not tested on a phone. An existing bug found on the way (GatewayClient.fetchCertificate, same on okhttp 4.12) is left for the user
 
 ## Log
 - created ledger with 4 phases (first ledger in this repo)
@@ -68,3 +68,5 @@
 - planner verified phase-0004: diff and evidence read; one JSON sample in docs/webhooks.html is coloured differently by highlight.js 11.13, which is accepted
 - delegated phase-0005
 - executor finished phase-0005: Verify exit 0, pinning covered by 5 tests; found an older fault in fetchCertificate, see the phase evidence
+- planner verified phase-0005 and Gate D passed
+- accepted under the approval the user gave on 2026-12-24 (merge by the planner once CI and review pass); the squash merge happens only if pull request CI is green
