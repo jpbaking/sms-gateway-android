@@ -66,11 +66,29 @@ flowchart LR
   exported from the phone, so a copy of the app's files doesn't reveal the secrets.
 - Secret header values are shown as `********` when you list webhooks. The signing secret is only
   returned when the webhook is created.
-- Nothing is backed up or transferred: the database and settings are left out of cloud backups, and
-  also out of the copy Android makes when you move to a new phone. On a new phone you set the
-  gateway up again and create new keys.
+- Android backs up and transfers nothing: the database and settings are left out of cloud backups,
+  and also out of the copy Android makes when you move to a new phone. To move the gateway, make a
+  [backup](#backups) in the app and restore it on the new phone.
 - Message text and phone numbers are stored in the app's private storage, which other apps can't read,
   but they aren't encrypted separately.
+
+## Backups
+
+Backups are off until you make one or schedule them in **Settings → Storage & backup**. The file is
+**not encrypted**. Anyone who can read it gets:
+
+- all messages and phone numbers,
+- webhook signing secrets and secret headers,
+- the Cloudflare tunnel token and the HTTPS private key.
+
+API keys are only in there as hashes, so a backup doesn't reveal them.
+
+Choose a folder that other people and apps can't read, and remember that a synced folder also puts
+the file in that cloud account. If a backup ends up in the wrong hands, replace the tunnel token,
+the certificate and the webhooks. The companion app's backup is more sensitive in one way: it has
+its API key and any Cloudflare Access secret in plain text. If it leaks, revoke that key.
+
+An [update made in the app](settings.md#updates) makes a backup first, so it also needs the folder.
 
 ## Who can connect
 

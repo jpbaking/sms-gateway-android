@@ -121,8 +121,12 @@ gets a new certificate, Save shows the new fingerprint to compare again.
 ## Good to know
 
 - The API key and any Cloudflare Access service-token credentials are stored encrypted with the
-  Android Keystore, and are left out of backups and of the copy Android makes when you move to a
-  new phone. Enter them again there.
+  Android Keystore, and are left out of Android's own backups and of the copy it makes when you move
+  to a new phone. Enter them again there, or restore a backup made in the app.
+- **Settings → Backup & restore** saves the gateway address, the API key, any Cloudflare Access
+  credentials and what you've read to a `.zip` file. It isn't encrypted, so keep it somewhere only
+  you can read. See [Security → Backups](security.md#backups).
+- **Settings → Updates** works as in the gateway app. See [Updates](settings.md#updates).
 - The app never follows a redirect. If the address you entered answers with one, the app says so
   and sends the API key and Access headers nowhere else. Enter the gateway's own URL.
 - Without the **Follow the event stream** permission the key can't open the stream, and the app

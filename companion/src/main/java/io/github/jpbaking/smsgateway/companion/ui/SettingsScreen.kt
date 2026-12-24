@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +41,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jpbaking.smsgateway.companion.BuildConfig
 import io.github.jpbaking.smsgateway.companion.CompanionApp
 import io.github.jpbaking.smsgateway.companion.R
@@ -48,6 +50,7 @@ import io.github.jpbaking.smsgateway.companion.api.GatewayConfig
 import io.github.jpbaking.smsgateway.companion.api.GatewayUrl
 import io.github.jpbaking.smsgateway.companion.api.Tls
 import io.github.jpbaking.smsgateway.companion.api.isCertificateProblem
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 private data class CertOffer(val fingerprint: String, val subject: String, val expires: String)
@@ -55,12 +58,23 @@ private data class CertOffer(val fingerprint: String, val subject: String, val e
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(app: CompanionApp, back: () -> Unit) {
-    val saved = app.settings.config.value
+    val saved by app.settings.config.collectAsStateWithLifecycle()
     var url by rememberSaveable { mutableStateOf(saved?.baseUrl.orEmpty()) }
     var apiKey by rememberSaveable { mutableStateOf(saved?.apiKey.orEmpty()) }
     var pin by rememberSaveable { mutableStateOf(saved?.pinnedSha256.orEmpty()) }
     var accessClientId by rememberSaveable { mutableStateOf(saved?.accessClientId.orEmpty()) }
     var accessClientSecret by rememberSaveable { mutableStateOf(saved?.accessClientSecret.orEmpty()) }
+
+    // Shows restored settings. Skips the current value, so typed text survives a rotation.
+    LaunchedEffect(Unit) {
+        app.settings.config.drop(1).collect { restored ->
+            url = restored?.baseUrl.orEmpty()
+            apiKey = restored?.apiKey.orEmpty()
+            pin = restored?.pinnedSha256.orEmpty()
+            accessClientId = restored?.accessClientId.orEmpty()
+            accessClientSecret = restored?.accessClientSecret.orEmpty()
+        }
+    }
     var showKey by rememberSaveable { mutableStateOf(false) }
     var showAccessSecret by rememberSaveable { mutableStateOf(false) }
     var accessExpanded by rememberSaveable { mutableStateOf(false) }
@@ -97,7 +111,7 @@ fun SettingsScreen(app: CompanionApp, back: () -> Unit) {
     }
 
     fun save(cfg: GatewayConfig) {
-        if (saved == null || saved.baseUrl != cfg.baseUrl) app.readState.reset()
+        if (saved?.baseUrl != cfg.baseUrl) app.readState.reset()
         app.settings.save(cfg)
         back()
     }
@@ -284,6 +298,10 @@ fun SettingsScreen(app: CompanionApp, back: () -> Unit) {
                     OutlinedButton(onClick = { buildConfig()?.let(::save) }, enabled = !busy) { Text("Save anyway") }
                 }
             }
+
+            BackupCard(app)
+
+            UpdateCard(app)
 
             Text(
                 "For live updates, turn on Settings → Event stream in the gateway app. Without it, this app " +

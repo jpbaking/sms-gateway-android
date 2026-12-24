@@ -120,6 +120,7 @@ fun ConversationListScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             LinkBanner(state, openSettings)
+            UpdateBanner(app, openSettings)
             if (!permitted && state != LinkState.NotConfigured) {
                 Banner(
                     "Allow contacts to see names instead of numbers.",

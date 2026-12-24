@@ -13,7 +13,7 @@ flowchart LR
     settings --> keys[API keys]
     settings --> hooks[Webhooks]
     settings --> sse[Event stream]
-    settings --> storage[Storage]
+    settings --> storage["Storage & backup"]
     settings --> about[About]
 ```
 
@@ -122,6 +122,8 @@ While it's on, the card shows how many clients are connected. See [Event stream]
 
 ## Storage
 
+This is the **Storage & backup** page.
+
 | Setting | Default | What it does |
 | --- | --- | --- |
 | **Keep messages for** | 30 days | Once a day, older messages are deleted and the database is compacted. `0` keeps them forever. Messages still being sent are always kept |
@@ -129,7 +131,49 @@ While it's on, the card shows how many clients are connected. See [Event stream]
 The **Database** card shows how much space the app's database uses. **Clean up now** runs the daily
 cleanup straight away.
 
+### Backup and restore
+
+A backup is one `.zip` file with everything in the app: settings, messages, webhooks, API keys, the
+tunnel token and the HTTPS certificate. **It isn't encrypted**, so keep it somewhere only you can
+read. See [Security → Backups](security.md#backups).
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| **Backup folder** | Not set | Where backups are saved. You pick it the first time you make one |
+| **Scheduled backups** | Off | Makes a backup every day, week or month |
+| **Keep last backups** | 5 | Deletes the oldest backups in the folder above this number, including ones you made by hand. To keep one, copy it somewhere else |
+
+**Restore** checks the file, shows what's in it, and then replaces everything in the app. If the
+server was running, it stops for a moment and comes back with the restored settings. If the restore
+fails, your current data stays and the server comes back too. You can restore on another phone:
+the API keys keep working, so your systems only need the new address.
+
+A message that was still being sent when the backup was made is restored as **failed**, not sent
+again. Check with the recipient before you resend it.
+
 ## About
+
+### Updates
+
+**Check for updates** looks for a newer [release](https://github.com/jpbaking/sms-gateway-android/releases)
+on GitHub. Then either open its release page, or use **Download in app**. The app compares the
+download with the release's SHA-256 checksum, makes a [backup](#backup-and-restore), and installs
+it. Android asks you to allow installs from this app first.
+
+**Auto-update** (off by default) does this by itself every day, week or month:
+
+- On Android 12 and newer it installs updates without asking. On older versions it downloads them
+  and notifies you.
+- It never installs a new major version, such as 2.0.0, by itself.
+- If the backup or the install fails, nothing changes and you get a notification.
+- **Only on Wi-Fi** (on by default) makes it wait for Wi-Fi, or another network that Android doesn't
+  treat as metered. Turn it off to also use mobile data: a download is up to about 60 MB.
+  **Check for updates** works on any network.
+
+The server comes back after an update made in the app if it was running before, even with **Start on
+boot** off. The app only contacts GitHub when you check, or when auto-update is on.
+
+### Version and help
 
 The app's version (include it when you [report a problem](https://github.com/jpbaking/sms-gateway-android/issues)),
 and links to this guide, the [troubleshooting](troubleshooting.md) page and the source code.

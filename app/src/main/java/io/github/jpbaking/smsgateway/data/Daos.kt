@@ -11,6 +11,15 @@ abstract class MessageDao {
     @Insert
     abstract suspend fun insert(message: MessageEntity)
 
+    @Insert
+    abstract suspend fun insertAll(messages: List<MessageEntity>)
+
+    @Query("SELECT * FROM messages ORDER BY createdAt")
+    abstract suspend fun all(): List<MessageEntity>
+
+    @Query("DELETE FROM messages")
+    abstract suspend fun deleteAll()
+
     @Query("SELECT * FROM messages WHERE id = :id")
     abstract suspend fun get(id: String): MessageEntity?
 
@@ -74,6 +83,12 @@ interface WebhookDao {
     @Insert
     suspend fun insert(webhook: WebhookEntity)
 
+    @Insert
+    suspend fun insertAll(webhooks: List<WebhookEntity>)
+
+    @Query("DELETE FROM webhooks")
+    suspend fun deleteAll()
+
     @Query("SELECT * FROM webhooks WHERE id = :id")
     suspend fun get(id: String): WebhookEntity?
 
@@ -105,6 +120,15 @@ interface WebhookDao {
 interface ApiKeyDao {
     @Insert
     suspend fun insert(key: ApiKeyEntity)
+
+    @Insert
+    suspend fun insertAll(keys: List<ApiKeyEntity>)
+
+    @Query("SELECT * FROM api_keys ORDER BY name COLLATE NOCASE")
+    suspend fun all(): List<ApiKeyEntity>
+
+    @Query("DELETE FROM api_keys")
+    suspend fun deleteAll()
 
     @Query("SELECT * FROM api_keys ORDER BY name COLLATE NOCASE")
     fun observeAll(): Flow<List<ApiKeyEntity>>
@@ -156,4 +180,7 @@ interface EventDao {
     /** Keeps only the newest [keep] events. */
     @Query("DELETE FROM events WHERE seq <= (SELECT MAX(seq) FROM events) - :keep")
     suspend fun trimTo(keep: Int): Int
+
+    @Query("DELETE FROM events")
+    suspend fun deleteAll()
 }

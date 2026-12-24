@@ -24,6 +24,16 @@ class Settings(context: Context) {
         get() = prefs.getBoolean(KEY_AUTO_START, false)
         set(value) = prefs.edit().putBoolean(KEY_AUTO_START, value).apply()
 
+    /**
+     * Set while the app updates itself with the server running, so the server comes back even with
+     * [autoStart] off. Written at once, because installing the update kills the app.
+     */
+    var restartAfterUpdate: Boolean
+        get() = prefs.getBoolean(KEY_RESTART_AFTER_UPDATE, false)
+        set(value) {
+            prefs.edit().putBoolean(KEY_RESTART_AFTER_UPDATE, value).commit()
+        }
+
     /** Longest wait between webhook retries. Early retries are quicker (10s, 20s, 40s, ...). */
     var webhookRetryIntervalSeconds: Int
         get() = prefs.getInt(KEY_RETRY_INTERVAL, DEFAULT_RETRY_INTERVAL_SECONDS)
@@ -195,6 +205,7 @@ class Settings(context: Context) {
             TunnelMode.QUICK -> quickTunnels
         }
         private const val KEY_AUTO_START = "auto_start"
+        private const val KEY_RESTART_AFTER_UPDATE = "restart_after_update"
         private const val KEY_RETRY_INTERVAL = "webhook_retry_interval_s"
         private const val KEY_RETRY_MAX_HOURS = "webhook_retry_max_hours"
         private const val KEY_RETENTION_DAYS = "message_retention_days"
